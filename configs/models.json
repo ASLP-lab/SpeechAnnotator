@@ -1,0 +1,326 @@
+[
+  {
+    "name": "VibeVoice-ASR-HF",
+    "repo_id": "microsoft/VibeVoice-ASR-HF",
+    "revision": "f22241c2062b3b25272bf117397e03d73381037a",
+    "reference_configs": [
+      {
+        "file": "config.json",
+        "sha256": "89e5f9e4932e72cd8ace355e80b8c5c0e4ac6f6a92e97bf47e8b8ffdca1035e0"
+      },
+      {
+        "file": "generation_config.json",
+        "sha256": "0d18916d2ae79a3cebc7b05d99fd66203c6180a64dfeb4586856c104bcd46e32"
+      },
+      {
+        "file": "model.safetensors.index.json",
+        "sha256": "c807b82f9bb711f0fd3cc9cc138abccb3bcb1e27a002605cc4fbb3c113d322f3"
+      },
+      {
+        "file": "processor_config.json",
+        "sha256": "918e2554dde40a1558a2c9c5f1ae4e077b594c00c14276f776ad67c73a2eb6a6"
+      },
+      {
+        "file": "tokenizer_config.json",
+        "sha256": "64029a57ca4f977c2f50fe95dda323a923d4b5f9e31836257610c0362c8e683c"
+      }
+    ],
+    "huggingface_url": "https://huggingface.co/microsoft/VibeVoice-ASR-HF",
+    "revision_url": "https://huggingface.co/microsoft/VibeVoice-ASR-HF/tree/f22241c2062b3b25272bf117397e03d73381037a",
+    "required_files": [
+      "config.json",
+      "model.safetensors.index.json",
+      "processor_config.json",
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "chat_template.jinja"
+    ],
+    "reference_weight_metadata": [
+      {
+        "file": "model-00001-of-00008.safetensors",
+        "sha256": "580189757a1c737ecc6fad16e633b922bc73220268356e31362c24365f081095",
+        "bytes": 2488346304,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00002-of-00008.safetensors",
+        "sha256": "65e419d28fc8c87d6938ec611c7b425b38e391c80a2df59c2b4935f6fd65c7c2",
+        "bytes": 2389316008,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00003-of-00008.safetensors",
+        "sha256": "30f574c764550d26c654cc3f5dd000b90b0c3305db955267c577001c1013fdf7",
+        "bytes": 2466376400,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00004-of-00008.safetensors",
+        "sha256": "8fa3d9350f0a8cc97524617ff582e451159bfdba2ef0b2e372a627518ef681b1",
+        "bytes": 2466376432,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00005-of-00008.safetensors",
+        "sha256": "5015ecacc86d897d20d5e42ba52ef83355d42f587d3b158ff897ec94847bd083",
+        "bytes": 2499431160,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00006-of-00008.safetensors",
+        "sha256": "7463d75607185c118925cea6a60a5698aaa6f428e626bcee774572bdc28ef55d",
+        "bytes": 1831435704,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00007-of-00008.safetensors",
+        "sha256": "b52aa2fab9640bcac5201a278f540b018c439ed4e99516d9ff30ea1ae399525e",
+        "bytes": 2482226384,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00008-of-00008.safetensors",
+        "sha256": "a66ced85b619507e1970dc51be45786ff55803ccc63658765e412ea23d9a8ace",
+        "bytes": 37262376,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      }
+    ]
+  },
+  {
+    "name": "Qwen3-ASR-1.7B",
+    "repo_id": "Qwen/Qwen3-ASR-1.7B",
+    "revision": "7278e1e70fe206f11671096ffdd38061171dd6e5",
+    "reference_configs": [
+      {
+        "file": "chat_template.json",
+        "sha256": "75a8cfca24f00de72d796fbfed6858fc9614ef3dabd8696684cc3bc03a9c58ff"
+      },
+      {
+        "file": "config.json",
+        "sha256": "2e74a751548b8ad7d7526d29365ad8144c345d8b412b1152d25dc6698452712f"
+      },
+      {
+        "file": "configuration.json",
+        "sha256": "c57f6a580d63f7465c6a22ba95847aee05a1ae1181f5abddffb943d9febda061"
+      },
+      {
+        "file": "generation_config.json",
+        "sha256": "1da527824d81e07118facff437e03f2e24a23311e3bdeb2368973fe77e5f275c"
+      },
+      {
+        "file": "model.safetensors.index.json",
+        "sha256": "f994739fe38e5210b9e3e8ce6c6307315e2ceac3cb630e7b7414d69dce520f60"
+      },
+      {
+        "file": "preprocessor_config.json",
+        "sha256": "45e120a4eda2c20c5d7f2ea9354e63536bf35e27aa573fb7cdf78017b378770d"
+      },
+      {
+        "file": "tokenizer.json",
+        "sha256": "2b8bff9d37f1cac4599d1cbef31ea00dc7bc00ecd2a6a33df569d8370ac52c74"
+      },
+      {
+        "file": "tokenizer_config.json",
+        "sha256": "dca5eb13825f705d1f85ddf9d83a8662e938eafb46f874ab53296edff9e89bfb"
+      },
+      {
+        "file": "vocab.json",
+        "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      }
+    ],
+    "revision_source": "Public upstream snapshot; original ModelScope revision was not recorded",
+    "huggingface_url": "https://huggingface.co/Qwen/Qwen3-ASR-1.7B",
+    "revision_url": "https://huggingface.co/Qwen/Qwen3-ASR-1.7B/tree/7278e1e70fe206f11671096ffdd38061171dd6e5",
+    "required_files": [
+      "config.json",
+      "model.safetensors.index.json",
+      "preprocessor_config.json",
+      "tokenizer_config.json",
+      "chat_template.json",
+      "generation_config.json",
+      "vocab.json",
+      "merges.txt"
+    ]
+  },
+  {
+    "name": "Qwen3-Omni-30B-A3B-Instruct",
+    "repo_id": "Qwen/Qwen3-Omni-30B-A3B-Instruct",
+    "revision": "26291f793822fb6be9555850f06dfe95f2d7e695",
+    "huggingface_url": "https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct",
+    "revision_url": "https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct/tree/26291f793822fb6be9555850f06dfe95f2d7e695",
+    "required_files": [
+      "config.json",
+      "model.safetensors.index.json",
+      "preprocessor_config.json",
+      "tokenizer_config.json",
+      "chat_template.json",
+      "vocab.json",
+      "merges.txt"
+    ],
+    "revision_source": "Official Hugging Face Instruct revision selected explicitly by the project owner",
+    "checkpoint_variant": "instruct"
+  },
+  {
+    "name": "Qwen3.6-27B",
+    "repo_id": "Qwen/Qwen3.6-27B",
+    "revision": "6a9e13bd6fc8f0983b9b99948120bc37f49c13e9",
+    "reference_configs": [
+      {
+        "file": "config.json",
+        "sha256": "69db4eb7196bc8190813231b3018ca05d8c2e3abc7b1af19d55c157af44a9d9c"
+      },
+      {
+        "file": "configuration.json",
+        "sha256": "2d4464e2ead06bc9bc718c781309ad1e7baded626d66e8dcdc8b469ba185faf0"
+      },
+      {
+        "file": "generation_config.json",
+        "sha256": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e"
+      },
+      {
+        "file": "model.safetensors.index.json",
+        "sha256": "a8ad2c26fb707ff8c245806315b03e3b4b74595528492423af5dae0ce39b4d9b"
+      },
+      {
+        "file": "preprocessor_config.json",
+        "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516"
+      },
+      {
+        "file": "tokenizer_config.json",
+        "sha256": "5186f0defcd7f232382c7f0aebcd2252d073bb921ab240e407b7ae8745d2b29b"
+      },
+      {
+        "file": "video_preprocessor_config.json",
+        "sha256": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13"
+      },
+      {
+        "file": "vocab.json",
+        "sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+      }
+    ],
+    "huggingface_url": "https://huggingface.co/Qwen/Qwen3.6-27B",
+    "revision_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/6a9e13bd6fc8f0983b9b99948120bc37f49c13e9",
+    "required_files": [
+      "config.json",
+      "model.safetensors.index.json",
+      "tokenizer_config.json",
+      "chat_template.jinja",
+      "tokenizer.json"
+    ],
+    "reference_weight_metadata": [
+      {
+        "file": "model-00001-of-00015.safetensors",
+        "sha256": "5f21d4e349aef6c74bedef7b3835dc8c11a16dd5ce72f4437e2284f1e83736e9",
+        "bytes": 3968861352,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00002-of-00015.safetensors",
+        "sha256": "03de44dc7e933025498d72f8d7ea32d5cde16eb7a85b35ff1fa49a737f4b2242",
+        "bytes": 3921677136,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00003-of-00015.safetensors",
+        "sha256": "5c3a68304dabeaa5a0eb70a5e383d2b8134997ef6d5c1e8afdcd236091c847f2",
+        "bytes": 3921677128,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00004-of-00015.safetensors",
+        "sha256": "ba8b0849cb4c4c97e674709bfe56a9c008d7563a68ac57120ceb2855a73a9944",
+        "bytes": 3921677128,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00005-of-00015.safetensors",
+        "sha256": "a5abc1d5e9583409193e2cd58a671a4ed98467a6eaf883cd4377e3cc02021c22",
+        "bytes": 3921677112,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00006-of-00015.safetensors",
+        "sha256": "160d914e2e4704a401a3eab9e9eec3380e5723a35981c9169bedfb82ea32e6d6",
+        "bytes": 3900710888,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00007-of-00015.safetensors",
+        "sha256": "0bcd0ce28c7d2cc6f5ab2c21902cd032fec0cc5f29e0897e3bb0967add388e47",
+        "bytes": 3994391976,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00008-of-00015.safetensors",
+        "sha256": "584a0ed8018d3b19ce8e533d08a460454650027901be6323b50b591da143dca6",
+        "bytes": 3879219776,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00009-of-00015.safetensors",
+        "sha256": "e7e3e1a17a2673340eb6bba95c3c6f07b12e7746ee738dde56551cbde27656f5",
+        "bytes": 3921677136,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00010-of-00015.safetensors",
+        "sha256": "e8934789f4742c11da88f937da84bdbb8764c8a7f7ebe9e7b056bcbd41b14285",
+        "bytes": 3921677128,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00011-of-00015.safetensors",
+        "sha256": "44e8fe06d2d609bf20b16b1d2f42348ca2dc99179721f76035ff50db678f9a8a",
+        "bytes": 3921677136,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00012-of-00015.safetensors",
+        "sha256": "33c5d7d18e1b3f661334dff736fc7d00561f1f1bb9d2970c669b40d2e582974e",
+        "bytes": 3921677136,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00013-of-00015.safetensors",
+        "sha256": "68db2ebb03231238c2a114f3642df967a970a1d96b029adc427838cb5cf7f27a",
+        "bytes": 3995081848,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00014-of-00015.safetensors",
+        "sha256": "26c114fb6d5d4131ab227552d489d7a97c8c958a9ed94f6d3d1584f6cfe4b9fb",
+        "bytes": 3942652952,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      },
+      {
+        "file": "model-00015-of-00015.safetensors",
+        "sha256": "b84b5b1315e865c9a19a444045d422a73e3e2e31ce3766797cffd3507c68c9c9",
+        "bytes": 508670568,
+        "source": "local Hugging Face download cache; raw shard not rehashed"
+      }
+    ]
+  },
+  {
+    "name": "CleanMel",
+    "repo_id": "WestlakeAudioLab/CleanMel",
+    "revision": "131972f1ed1ba705a24c402fd054862b6a17e348",
+    "files": [
+      {
+        "remote": "ckpts/CleanMel/offline_CleanMel_S_mask.ckpt",
+        "local": "enhancement/offline_CleanMel_S_mask.ckpt",
+        "sha256": "2209e32bc37cba6c901ec3f04a31b0d12f60074b34816edca4bdb5d58ce33a72",
+        "huggingface_url": "https://huggingface.co/WestlakeAudioLab/CleanMel/blob/131972f1ed1ba705a24c402fd054862b6a17e348/ckpts/CleanMel/offline_CleanMel_S_mask.ckpt",
+        "download_url": "https://huggingface.co/WestlakeAudioLab/CleanMel/resolve/131972f1ed1ba705a24c402fd054862b6a17e348/ckpts/CleanMel/offline_CleanMel_S_mask.ckpt"
+      },
+      {
+        "remote": "ckpts/Vocos/vocos_offline.pt",
+        "local": "vocos/vocos_offline.pt",
+        "sha256": "f55c3f8cd69ab92e97578d5a99f7207ece6e2c08ccde801a8402e9fa77b72d14",
+        "huggingface_url": "https://huggingface.co/WestlakeAudioLab/CleanMel/blob/131972f1ed1ba705a24c402fd054862b6a17e348/ckpts/Vocos/vocos_offline.pt",
+        "download_url": "https://huggingface.co/WestlakeAudioLab/CleanMel/resolve/131972f1ed1ba705a24c402fd054862b6a17e348/ckpts/Vocos/vocos_offline.pt"
+      }
+    ],
+    "huggingface_url": "https://huggingface.co/WestlakeAudioLab/CleanMel",
+    "revision_url": "https://huggingface.co/WestlakeAudioLab/CleanMel/tree/131972f1ed1ba705a24c402fd054862b6a17e348"
+  }
+]

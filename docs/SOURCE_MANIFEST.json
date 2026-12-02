@@ -1,0 +1,370 @@
+[
+  {
+    "source": "eval/Bench/build_annotated_manifest.py",
+    "sha256_original": "07a32a2875e4aeefa4c8f9d2ddd2217aa94ef9744703b064d43554ec2a6a4898"
+  },
+  {
+    "source": "eval/Bench/clean_output_jsons_markers.py",
+    "sha256_original": "e98462b2cbe12142234fc0d6a6c8d74a0a7aa596588ba962afebe459586905e1"
+  },
+  {
+    "source": "eval/Eval_pipeline/convert_benchmark.py",
+    "sha256_original": "34931d4fc371e72742850d964199d68f86ecb80c05e7a881047f2150fac50a03"
+  },
+  {
+    "source": "eval/Eval_pipeline/eval_diarization.py",
+    "sha256_original": "2671832e564f19bc246e1097ea953e3568c6feaf7c1013439a4b24265c4768d6"
+  },
+  {
+    "source": "eval/Eval_pipeline/eval_diarization_nopunct.py",
+    "sha256_original": "1b0bdcc3bb9694ff99d884d6feca09a31557a605352dffb95edc97ca7ef775b2"
+  },
+  {
+    "source": "eval/Eval_pipeline/eval_transcript.py",
+    "sha256_original": "513f6aacdcb0418cda6b22e4e3bd39bf078e31dce973ba051d32d4eb8a20ed6f"
+  },
+  {
+    "source": "tools/CleanMel/LICENSE",
+    "sha256_original": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+  },
+  {
+    "source": "tools/CleanMel/configs/model/cleanmel_offline.yaml",
+    "sha256_original": "d12f9b649917b6cf4becae03eaf0f7ccfed2f8a56e6c068fd48c9e2dea2a0b9b"
+  },
+  {
+    "source": "tools/CleanMel/configs/model/vocos_offline.yaml",
+    "sha256_original": "23295a5cf07fc83152ec09b68af55386d2239d7c60b8b2baed65c662b41cd892"
+  },
+  {
+    "source": "tools/CleanMel/infer_cleanmel.py",
+    "sha256_original": "8ea1362f8df4760c3120218d6d625dafcb975517177d0707435610b3d596d061"
+  },
+  {
+    "source": "tools/CleanMel/model/__init__.py",
+    "sha256_original": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "source": "tools/CleanMel/model/arch/cleanmel.py",
+    "sha256_original": "aeb6f58b3ed5009226d92ee810b6bb8dab00308b1949a30b6c38460007066edd"
+  },
+  {
+    "source": "tools/CleanMel/model/io/__init__.py",
+    "sha256_original": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "source": "tools/CleanMel/model/io/norm.py",
+    "sha256_original": "3e72b1d2440515da00b9c9af2599baa3a35484c1cec8725508b009b871f8b20c"
+  },
+  {
+    "source": "tools/CleanMel/model/io/stft.py",
+    "sha256_original": "56feff1d82374309eba6fa3c2a7e4333e77ff3cde5caea41d681bed8b6c4a5e9"
+  },
+  {
+    "source": "tools/CleanMel/model/vocos/offline/__init__.py",
+    "sha256_original": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+    "source": "tools/CleanMel/model/vocos/offline/feature_extractors.py",
+    "sha256_original": "9b62ed9afa9b51ee535ed37d239d4d74e03f5a2e9ad37f934a7b298f9a751519"
+  },
+  {
+    "source": "tools/CleanMel/model/vocos/offline/heads.py",
+    "sha256_original": "d37a98d7b1635eb8a927b741377d75772ee1e2e13b8c46d6ad4ca705f93ba6d6"
+  },
+  {
+    "source": "tools/CleanMel/model/vocos/offline/models.py",
+    "sha256_original": "68a2d32cc7c9d4cb2a1f353377e1e24d3de14ad1f997a74d657197f2ba4bdd6e"
+  },
+  {
+    "source": "tools/CleanMel/model/vocos/offline/modules.py",
+    "sha256_original": "1132b0081333cc4abe1c36b2bd709185ceaa243519ea8903bec7ab08e67d5d64"
+  },
+  {
+    "source": "tools/CleanMel/model/vocos/offline/pretrained.py",
+    "sha256_original": "e355ed0be329402ea19eafd2587be9c48bf50fae1a5ac3e2196308e13393c0f3"
+  },
+  {
+    "source": "tools/CleanMel/model/vocos/offline/spectral_ops.py",
+    "sha256_original": "5577771daae83a9ffc6df3f1a3ce7f3f9c2543562c8ca3f5aff740ee2b515682"
+  },
+  {
+    "source": "tools/common.py",
+    "sha256_original": "c920022a102ce71aa74caa3662cde3eaa0ecade2d9c15be621ef49a82cf7b90d"
+  },
+  {
+    "source": "tools/dataspeech/dataspeech.py",
+    "sha256_original": "53c03078c39b8823ca84111d1cde46c5a29c6ce664a14c0ba8c8004a6754bb4b"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/__init__.py",
+    "sha256_original": "b6b7091f3f5294e09643a852eacf194529de0387d123f8f7b4a76959644b2c42"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/en_frontend.py",
+    "sha256_original": "198a09b0e1c671ab035c3d6919f5f1f61cbeac9a885e0a2755661dde28ed2a14"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/en_g2p/__init__.py",
+    "sha256_original": "36ffae3e8f2cad9d285131c78963f690327f5046b5273dfecc52707659be949d"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/en_g2p/expand.py",
+    "sha256_original": "7f1138e70c860e1fb6edabc045750fb79d31c15302dc187341ee1442253ae00d"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/en_g2p/g2p.py",
+    "sha256_original": "c5a789d27a4b14fd34138bfd53a3d64258218200b0c82177950523b34283ab7a"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/generate_lexicon.py",
+    "sha256_original": "6842f7a06df939bd5939831e33cbd13e3f8a6d6bc2e408cfa75cadf43b11b3dc"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/mix_frontend.py",
+    "sha256_original": "d7d02476c4936972a28227da1dde0326aee6d7b6d722258ae63f20f4dffd6bc7"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/phoneset.py",
+    "sha256_original": "74eb968de5e582e61d4648a6c0ee05254ffd8611f3f21609f94dd03e2ca68035"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/punctuation.py",
+    "sha256_original": "e1838b832c5aad2614060da9b8c3e1d66871232f4cb950875fc5a547352880e4"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/resource_manager.py",
+    "sha256_original": "34f4702515e97094b4993c0d21dbb5b6d9b52c7916751e142d6a7330a1035fe5"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/tone_sandhi.py",
+    "sha256_original": "8d586b8b4ca958c900758543e850449a65647ede9067dbf4d004aa98d42594c7"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/vocab.py",
+    "sha256_original": "1b7e0f3caa73e096a9967d8f2b6cf982d85069019edcbfb57c8bb8f3e5e83b51"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/xml_processor.py",
+    "sha256_original": "937a51a516af639ba72aaf0f11c989b115894c580a4e1c6d07d961a8dcfb3e90"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_feature_extractor/__init__.py",
+    "sha256_original": "f4f9862d1a68e85be3eedb4879c3a6463903e4026b36a7a808649205737df803"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_feature_extractor/base_feat_extractor.py",
+    "sha256_original": "dbc9e2ff606fc05be406d28348fa658dc783e344432ec0df815885d154a1eeb6"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_feature_extractor/bert_extractor/__init__.py",
+    "sha256_original": "3e60657b7b5147b2a68df2dcdecbd885619f8b5e54ed2c3e88f20dcefa614378"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_feature_extractor/bert_extractor/bert_extractor.py",
+    "sha256_original": "a5d84a9f8208f52674e98a953a1c13752b175f7d25d27ed3d2c83fd552beb010"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_frontend.py",
+    "sha256_original": "9a03f30d11bfd2ccbe5b31fac22b30b336db906dbaff981dd2f79b54ed68a31f"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_g2p/G2PW/__init__.py",
+    "sha256_original": "3af2ba92c5ee0498f0b64c8bd7223b15a1431eee055a2fbb3523bbaa366516e6"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_g2p/G2PW/g2pw.py",
+    "sha256_original": "8238230582c67f672d372a698bc2999541920a52e1e41701dbfe6ba5e626747b"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_g2p/__init__.py",
+    "sha256_original": "f6797146f6084e4960d1852c2edba09e7e29b47335f72c9c3ca7309687ad645a"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_g2p/base_g2p.py",
+    "sha256_original": "33b738b6f6923b6a3e402b43e54c7632c683205ec5da4aa55b4851a6d423581f"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_g2p/blstm/__init__.py",
+    "sha256_original": "d53a8c88801ef69f5615ca0dd38728b123f3ea8e3b9619a853fb5cbd63d00b94"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_g2p/blstm/blstm.py",
+    "sha256_original": "d9d9179a96e6bec6a527d8a7469903bdd00b6bc96f0217d8404ba16dd66cc465"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_g2p/polyphonic.py",
+    "sha256_original": "c223f4babd8adfb4e222dc501857fcb318e7f1e1657cba9cf513d98f7bb31e51"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_normalization/__init__.py",
+    "sha256_original": "186287e8f79af3dcdc0ef71cc073e7887bbcaa5a8483c9f20cec916a4a943a94"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_normalization/base_normalizer.py",
+    "sha256_original": "c450a64a47c8a1a86630a4ee32cb6b2cf06f217b37d29dcb43a24f4ef9a4ee2d"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_normalization/npu_normalizer/__init__.py",
+    "sha256_original": "ec2dfd7988c76658bc9a3805fb204adcddcf59f50a7e73d9c46543ee220b5769"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_normalization/npu_normalizer/npu_normalizer.py",
+    "sha256_original": "6fb844f870ba0fea2dcc0f008fea7c97cf0c9201c3266a7a87ff13b24b6949a0"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_normalization/paddle_normalizer/__init__.py",
+    "sha256_original": "087dcd2e8afb556401253dad0448b99ec69bb62a107a048847f5cf34ad80700b"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_normalization/paddle_normalizer/char_convert.py",
+    "sha256_original": "84341ec93b420a28467ccfee223d23e262f7ee0a4da00402f662c656b119e190"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_normalization/paddle_normalizer/chronology.py",
+    "sha256_original": "29d1ec8e40cffa5b16df3363fc8ac2365835b7bfaffd4d25a0f566f202fb03fc"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_normalization/paddle_normalizer/constants.py",
+    "sha256_original": "ece961dc87507038fbbe88d5342159570aa5b2c5b40d74c3110ae1eb9a663523"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_normalization/paddle_normalizer/num.py",
+    "sha256_original": "a132e3b81715a1840bf2242f5c4bf247c9be80eae5203d11d3a562c6ab2f7e13"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_normalization/paddle_normalizer/phonecode.py",
+    "sha256_original": "2540b2bf3bc14171e997da3192ed170e9fc7a0dd2f3f3312532293d0438732bb"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_normalization/paddle_normalizer/quantifier.py",
+    "sha256_original": "f6e7f919a3cb288cc2a826b88fc92e8d01d2879c333e0163bc52aea2338ba67d"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_normalization/paddle_normalizer/text_normlization.py",
+    "sha256_original": "49ee567439dbb2748f0c079b59a9b30bee1eeebed7b0319cf270dc36c507b900"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_normalization/wenet_normalizer/__init__.py",
+    "sha256_original": "250486a453ec07145000cf08242d7edb3360e375282f85425fd111a3ac02c4d8"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_normalization/wenet_normalizer/wenet_tn.py",
+    "sha256_original": "f814527b7094c9dfb8ce0279fb787e68741f614aebad36a7a90de0182f76d63c"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_rhythm/__init__.py",
+    "sha256_original": "3ac688e238053ec67ddd8f2021f41c71459203728aee31477bbbe363e852ad48"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_rhythm/base_rhythm.py",
+    "sha256_original": "eead8eac7777405de568ee6b47666dbb1490cdf0684f44f6c21ff55b1c2cd31c"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_rhythm/blstm_rhythm/__init__.py",
+    "sha256_original": "1a2995e15bd70746aa627c268fa7dee2351de0ba9637e022e262c08af2bdd24c"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_rhythm/blstm_rhythm/blstm_rhythm.py",
+    "sha256_original": "c488379910a0dc3e14e6a60c16d6a91b29483deb9dc95a02066e8be23e6da940"
+  },
+  {
+    "source": "tools/dataspeech/npu_frontend/zh_rhythm/rhy_sample.py",
+    "sha256_original": "c3adca0022989686eeb1ed052c43a297334365325268bd25af8a5f3600c6cf74"
+  },
+  {
+    "source": "tools/llm_utils.py",
+    "sha256_original": "b1f9a1a0727af6ecaef62a39282f6524a9b9e98c9c00c273fa88f45c9e9346e9"
+  },
+  {
+    "source": "tools/manifest_batch.py",
+    "sha256_original": "f01f1f02a9b28f25b5b67a8d3f1de0dc23d92a48fe690aacf756901b72e5125b"
+  },
+  {
+    "source": "tools/manifest_runtime.py",
+    "sha256_original": "61b1808ad54b66c53ada3df58bd36228cd2f2e8f89f83a3223f740ed12bc1cc6"
+  },
+  {
+    "source": "tools/manifest_stages.py",
+    "sha256_original": "02e2d412e9fae034627341c1ec63189254551f4f88c64dfa3ef6bf86559ad6ed"
+  },
+  {
+    "source": "tools/manifest_timing.py",
+    "sha256_original": "c9e33daae38a247d06bb1cf147be7ca0b12720666f378a0c04c9450ac95e15bd"
+  },
+  {
+    "source": "tools/pipeline_layout.py",
+    "sha256_original": "93c85de6df9b28aca393b7708b8624dc05a433c81c32b55d65dab59c477a8716"
+  },
+  {
+    "source": "tools/postprocess_stage.py",
+    "sha256_original": "45c3d0756b69f7d1807ddac2e08dc931afbc1907dd8aa4bd7f3690ea5638f871"
+  },
+  {
+    "source": "tools/prompt_planner.py",
+    "sha256_original": "60d8117a52f5551e7614a40cd9d559559a7e09f368f6f9888ce38ddd54089dbd"
+  },
+  {
+    "source": "tools/qwen36_review_loop.py",
+    "sha256_original": "ca6e28a1bce92be998f8ba4fbd739cd93d1e40ba6efb6dcecc7ab49ea3dd99dc"
+  },
+  {
+    "source": "tools/qwen3asr/infer.py",
+    "sha256_original": "6e83a0eab155fbf3845d30f59aefe01e6691fa3960d00851191b45da47a11ae1"
+  },
+  {
+    "source": "tools/qwen3asr/runtime_config.py",
+    "sha256_original": "da629d4d9dfd1abb418fd470da6dee758ad53e0c9f628e034f91e3bffa4afc99"
+  },
+  {
+    "source": "tools/qwen3omni/field_subset.py",
+    "sha256_original": "8324c501f969ac439b693e29ea049de63990010d83cfcf62881c27a616f0a780"
+  },
+  {
+    "source": "tools/qwen3omni/fields.py",
+    "sha256_original": "84bd16819b71a201568e34f12c7bf1cb90849e64459b1f523a83156c1583a2a5"
+  },
+  {
+    "source": "tools/qwen3omni/global_context.py",
+    "sha256_original": "b2d6cfd0d05f23df84bd7ee9e80aafd5b514a184d9e9518eca9a7cd2ecbd774d"
+  },
+  {
+    "source": "tools/qwen3omni/infer.py",
+    "sha256_original": "5ac07288b53c170170b32d8f2c7af776b86e28ccf4cdd6f135e16f63079c1f79"
+  },
+  {
+    "source": "tools/qwen3omni/planner_contracts.py",
+    "sha256_original": "d0673743d8e66030e43726d71a0170ba57fba0256e9c05905d9ecaa7e9fd5efa"
+  },
+  {
+    "source": "tools/qwen3omni/record_utils.py",
+    "sha256_original": "537ace6dfab1bae3ebfe407a46b1a5c03186e05575e31617a9acad3deccdf579"
+  },
+  {
+    "source": "tools/qwen3omni/replica_pool.py",
+    "sha256_original": "78ee1b665fbe4d30c0c855cd9a58004acbd53bf06cf631dbfad36f2b29011248"
+  },
+  {
+    "source": "tools/qwen3omni/runtime_config.py",
+    "sha256_original": "0d8a48dc244c0c5b47e9ad3ada332d0ca41292ae5e0208a40588847cef37f8aa"
+  },
+  {
+    "source": "tools/qwen3omni/stage_runtime.py",
+    "sha256_original": "e07dd91b26a762c901e00308e14c58ff80d78f4d870e33eff7f30dc69ab01591"
+  },
+  {
+    "source": "tools/qwen3omni/warm_cache.py",
+    "sha256_original": "f88f33e66b967b21b30833d56ee2482262e9dd0cea9eae769cf421e0833a777d"
+  },
+  {
+    "source": "tools/segment_tools.py",
+    "sha256_original": "4291aa974702e523130288d983dce94e8e262a8ef2c825703d5e65f5e9cb842e"
+  },
+  {
+    "source": "tools/stage_wrappers.py",
+    "sha256_original": "76389a1e759a949c7525b46dd51763669f4777478e0f63f3c8c395306afea375"
+  },
+  {
+    "source": "tools/vibevoice_asr.py",
+    "sha256_original": "0aba382b2ad3b5cec4708ccb2ecba351f811afaf30733ab157f0437850d2ed23"
+  }
+]

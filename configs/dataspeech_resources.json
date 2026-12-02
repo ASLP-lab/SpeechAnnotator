@@ -1,0 +1,132 @@
+[
+  {
+    "path": "en_g2p/checkpoint20.npz",
+    "bytes": 3342298,
+    "sha256": "b8af35e4596d8dd5836dfd3fe9b2ba4f97b9c311efe8879544cbcfcbd566d8c6"
+  },
+  {
+    "path": "en_g2p/homographs.en",
+    "bytes": 18711,
+    "sha256": "0403edcc6aefe8945f8987be398279fd98bf6b767e54b741331d3bc99a307071"
+  },
+  {
+    "path": "en_g2p/letterdict",
+    "bytes": 220,
+    "sha256": "ab5cca8b31dfc02980db086ba328c5acbf28a3149f3a728b1cee64d2ee53eb38"
+  },
+  {
+    "path": "en_g2p/nltk_data/corpora/cmudict/README",
+    "bytes": 3808,
+    "sha256": "b0556be7a2b12bea6a667277b75864f802dd4854480657ce298c62e6897e766b"
+  },
+  {
+    "path": "en_g2p/nltk_data/corpora/cmudict/cmudict",
+    "bytes": 3820830,
+    "sha256": "cad209c39eb87677d64e93d97f8eed10b7e6f9bdd42de8e7ca8efc8e17d62e8a"
+  },
+  {
+    "path": "en_g2p/nltk_data/taggers/averaged_perceptron_tagger_eng/averaged_perceptron_tagger_eng.classes.json",
+    "bytes": 285,
+    "sha256": "d152ffa69d45b8357276341a3d592c6c025911d52ec0d9068d4f382560dd48b6"
+  },
+  {
+    "path": "en_g2p/nltk_data/taggers/averaged_perceptron_tagger_eng/averaged_perceptron_tagger_eng.tagdict.json",
+    "bytes": 25788,
+    "sha256": "4c713731cb06727736962bc8cd94ad919217a040e76691059af99bc0c2c9c246"
+  },
+  {
+    "path": "en_g2p/nltk_data/taggers/averaged_perceptron_tagger_eng/averaged_perceptron_tagger_eng.weights.json",
+    "bytes": 5677744,
+    "sha256": "789e8e35f6fac656d9b7eccea29ba4e8a137cbb5b525dd31f39e4291a9e80832"
+  },
+  {
+    "path": "en_g2p/oovdict",
+    "bytes": 31,
+    "sha256": "d4cdd6fc331338a53bd4d448b744b03847dcaf58e28af359a49f361726883494"
+  },
+  {
+    "path": "zh_feature_extractor/bert/config.json",
+    "bytes": 841,
+    "sha256": "c22c3bf6c7d9ea19af64ae355cf22aae5cb3aec58ef5b9f29e7c0dbb39acbc54"
+  },
+  {
+    "path": "zh_feature_extractor/bert/model.onnx",
+    "bytes": 406960883,
+    "sha256": "a9b963e4318d988f5cb529584233d36d118bdda8c73017a13fc77f8c98c29991"
+  },
+  {
+    "path": "zh_feature_extractor/bert/special_tokens_map.json",
+    "bytes": 125,
+    "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3"
+  },
+  {
+    "path": "zh_feature_extractor/bert/tokenizer.json",
+    "bytes": 439125,
+    "sha256": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26"
+  },
+  {
+    "path": "zh_feature_extractor/bert/tokenizer_config.json",
+    "bytes": 343,
+    "sha256": "00867a759dd84fb0ef9cc8e5ab6614b2233a5013388d9c79f53f9fe6d7ed3c1f"
+  },
+  {
+    "path": "zh_feature_extractor/bert/vocab.txt",
+    "bytes": 109540,
+    "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c"
+  },
+  {
+    "path": "zh_g2p/blstm/model.onnx",
+    "bytes": 29543611,
+    "sha256": "77db8a901595a45f61b63b7421aee8ba320ef53a20431deb945bf614f9705eb3"
+  },
+  {
+    "path": "zh_g2p/erhua.yaml",
+    "bytes": 545,
+    "sha256": "0d3199fb8778a17836c9aadf5613e8c5d3005c04b6ff66c41dda2003a5350985"
+  },
+  {
+    "path": "zh_g2p/neutral.yaml",
+    "bytes": 4182,
+    "sha256": "5b3a220cd4b366df515a87760238e3788ba4ead583b234125cfd732eabcad274"
+  },
+  {
+    "path": "zh_g2p/polyphonic.yaml",
+    "bytes": 2856,
+    "sha256": "4b11309ca3c7f3ab0f6136c883f177ce2961fb4b882cfc21546f02b39a99655a"
+  },
+  {
+    "path": "zh_normalizer/npu/measure_dict",
+    "bytes": 2899,
+    "sha256": "1db117aa456bd838f877f361ae135cf78324aa69ae11c97b06f557ff56e059a5"
+  },
+  {
+    "path": "zh_normalizer/npu/npu_normal.cpython-310-x86_64-linux-gnu.so",
+    "bytes": 2680648,
+    "sha256": "c77f18d20adfbbbbbc038359df4cce183ada2e54c70c14a937eee99ef5e0d50b"
+  },
+  {
+    "path": "zh_normalizer/npu/place_dict",
+    "bytes": 37427,
+    "sha256": "2fb4906c497796ec4c8a24c429f9f284e098a4eb752f6ae6a53e5002dc7ecbe0"
+  },
+  {
+    "path": "zh_normalizer/npu/special_normalize_text",
+    "bytes": 3385,
+    "sha256": "e517138a01c8cf9723559b8149f8f8a3428ff1c41f8ef094e3f557bf60ed6c84"
+  },
+  {
+    "path": "zh_normalizer/npu/symbol.json",
+    "bytes": 535,
+    "sha256": "98adf23875aeb18669617c29f02681c227a39411cdb869710628113911158927"
+  },
+  {
+    "path": "zh_normalizer/npu/trad2simp",
+    "bytes": 50528,
+    "sha256": "bda88d055625eb7d0ba7a66846445668d4aac03aaa1d6cff307f2dc9fdc82eaf"
+  },
+  {
+    "path": "zh_rhythm/blstm/model.onnx",
+    "bytes": 7106124,
+    "sha256": "deb1cf5b55f9043f86357e87fd4d12f34805e25cd75541c111a558500b382b11"
+  }
+]

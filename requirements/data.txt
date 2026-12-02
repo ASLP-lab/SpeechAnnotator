@@ -1,0 +1,22 @@
+# Observed reference environment, Python 3.10; hardware-specific, not a universal installation lock.
+torch==2.12.0
+transformers==5.8.1
+accelerate==1.6.0
+numpy==2.2.6
+scipy==1.15.3
+librosa==0.11.0
+soundfile==0.13.1
+pyworld==0.3.5
+pyloudnorm==0.2.0
+openai==2.37.0
+tqdm==4.67.3
+onnxruntime==1.23.2
+autoregistry==1.2.1
+jieba==0.42.1
+pypinyin==0.55.0
+pypinyin-dict==0.9.0
+nltk==3.9.4
+inflect==7.5.0
+PyYAML==6.0.3
+# g2pM: not installed in reference environment; optional backend
+# g2pw: not installed in reference environment; optional backend

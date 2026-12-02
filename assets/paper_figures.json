@@ -1,0 +1,25 @@
+{
+  "paper": "https://arxiv.org/abs/2609.09947v1",
+  "images": [
+    {
+      "path": "paper-architecture.png",
+      "paper_figure": 1,
+      "source_url": "https://arxiv.org/html/2609.09947v1/Agents.drawio.png",
+      "bytes": 268584,
+      "width": 2027,
+      "height": 719,
+      "sha256": "7320af9d8c4e1fee1d473c3602cb16a5011ae9b925483fec79d7ead132527ff4",
+      "modified": false
+    },
+    {
+      "path": "paper-annotation-schema.png",
+      "paper_figure": 3,
+      "source_url": "https://arxiv.org/html/2609.09947v1/figures/Audio_Captioning.png",
+      "bytes": 1805329,
+      "width": 1672,
+      "height": 941,
+      "sha256": "a2fcbf64089532df6c34f9bb7e084087b87d3fb837ba006bbd74c821421734b4",
+      "modified": false
+    }
+  ]
+}
