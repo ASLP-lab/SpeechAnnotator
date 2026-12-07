@@ -19,32 +19,24 @@ GENDER_LABELS = {"男声", "女声", "未知"}
 def _time_to_seconds(value, field_name: str) -> float:
     if value is None or value == "":
         raise ValueError("empty timestamp")
-
     if isinstance(value, str):
-        text = value.strip()
+        text = value.strip().replace(",", ".")
         if ":" in text:
-            text = text.replace(",", ".")
-            parts = text.split(":")
-            if len(parts) == 3:
-                hours, minutes, seconds_part = parts
-                return int(hours) * 3600 + int(minutes) * 60 + float(seconds_part)
-            if len(parts) == 2:
-                minutes, seconds_part = parts
-                return int(minutes) * 60 + float(seconds_part)
-        seconds = float(text)
-    else:
-        seconds = float(value)
-
-    # Manifest JSON often stores millisecond integers in start_time/end_time.
-    if field_name in {"start_time", "end_time"} and abs(seconds) >= 1000:
-        return seconds / 1000.0
-    return seconds
+            seconds = 0.0
+            for part in text.split(":"):
+                seconds = seconds * 60 + float(part)
+            return seconds
+        # Reference decimal strings always represent seconds, including long audio.
+        return float(text)
+    seconds = float(value)
+    # Exported start_time/end_time numbers are milliseconds; MOSS Start/End are seconds.
+    return seconds / 1000.0 if field_name in {"start_time", "end_time"} else seconds
 
 
 def _speaker_to_zero_based(value) -> int | str:
     if isinstance(value, str) and value.startswith("spk_"):
         try:
-            return max(0, int(value.split("_", 1)[1]) - 1)
+            return max(0, int(value.split("_", 1)[1]))
         except (IndexError, ValueError):
             return value
     # Handle pyannote "SPEAKER_00" format
@@ -83,34 +75,12 @@ def normalize_segment_record(record: dict) -> dict:
     start = _time_to_seconds(start_value, start_key)
     end = _time_to_seconds(end_value, end_key)
 
-    # When both fields use ms-style keys, ensure consistent unit conversion:
-    # if either value was >= 1000 (and thus divided), the other must also be
-    # treated as milliseconds even if it was < 1000.
-    if start_key in {"start_time", "end_time"} and end_key in {
-        "start_time",
-        "end_time",
-    }:
-        raw_start = (
-            float(start_value)
-            if not isinstance(start_value, str) or ":" not in start_value
-            else None
-        )
-        raw_end = (
-            float(end_value)
-            if not isinstance(end_value, str) or ":" not in end_value
-            else None
-        )
-        if raw_start is not None and raw_end is not None:
-            if max(abs(raw_start), abs(raw_end)) >= 500:
-                start = raw_start / 1000.0
-                end = raw_end / 1000.0
-
     speaker = record.get("Speaker", record.get("speaker", record.get("speaker_id")))
     text = record.get(
         "Content", record.get("text", record.get("text_and_paralanguage", ""))
     )
 
-    # Skip segments without speaker (e.g., [Silence], [Human Sounds] from VibeVoice)
+    # Skip non-speaker records.
     if speaker is None:
         return None
 
@@ -451,7 +421,7 @@ def _main_split(args) -> None:
     segments_path = (
         Path(args.segments_file)
         if args.segments_file
-        else out / "vibevoice_segments.json"
+        else out / "moss_segments.json"
     )
     segments = load_segments_from_file(segments_path)
     records = stage_split(args.audio, segments, out / "segments")
@@ -480,7 +450,7 @@ def main():
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     split_parser = subparsers.add_parser(
-        "split", help="Split original audio with VibeVoice segments"
+        "split", help="Split original audio with MOSS/reference segments"
     )
     split_parser.add_argument(
         "--audio", "-a", required=True, help="Original input audio file"
@@ -490,7 +460,7 @@ def main():
     )
     split_parser.add_argument(
         "--segments-file",
-        help="Optional annotation JSON/JSONL with timestamps; defaults to output-dir/vibevoice_segments.json",
+        help="Optional annotation JSON/JSONL with timestamps; defaults to output-dir/moss_segments.json",
     )
     split_parser.set_defaults(func=_main_split)
 

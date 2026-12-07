@@ -9,11 +9,8 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 MODEL_ROOT = Path(os.environ.get("MODEL_ROOT", REPO_ROOT / "models"))
-DEFAULT_VIBEVOICE_MODEL = os.environ.get("VIBEVOICE_MODEL", str(MODEL_ROOT / "VibeVoice-ASR-HF"))
 DEFAULT_QWEN_OMNI_MODEL = os.environ.get("QWEN_OMNI_MODEL", str(MODEL_ROOT / "Qwen3-Omni-30B-A3B-Instruct"))
-DEFAULT_QWEN3_ASR_MODEL = os.environ.get("QWEN3_ASR_MODEL", str(MODEL_ROOT / "Qwen3-ASR-1.7B"))
 DEFAULT_QWEN36_MODEL = os.environ.get("QWEN36_MODEL", str(MODEL_ROOT / "Qwen3.6-27B"))
-DEFAULT_CLEANMEL_MODEL = os.environ.get("CLEANMEL_MODEL", "offline_S_mask")
 
 
 def write_jsonl(records: list[dict], path: Path):

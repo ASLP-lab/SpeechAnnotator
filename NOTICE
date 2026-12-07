@@ -1,12 +1,9 @@
-Audio Annotation Pipeline
+SpeechAnnotator
 
-This distribution contains a minimal inference subset of CleanMel by the
-Audio-WestlakeU/CleanMel contributors and its embedded Vocos implementation.
-The CleanMel Apache License is retained in tools/CleanMel/LICENSE.
+This distribution retains original inference source from FullSubNet (MIT),
+MOSS-Transcribe-Diarize (Apache-2.0), and PretrainedSED/BEATs (MIT).
+Their license texts are included beside the corresponding source.
 
-The DataSpeech frontend contains files bearing PaddlePaddle Authors'
-copyright notices. Its English G2P component credits Kyubyong Park and
-Jongseok Kim. Original notices in those files are retained.
-
-See THIRD_PARTY_NOTICES.md for source locations and separately distributed
-model/resource terms. Modified source files retain inline release-adaptation notices.
+The DataSpeech frontend retains original PaddlePaddle and English G2P
+notices. Modified source files carry release-adaptation notices.
+See THIRD_PARTY_NOTICES.md for attribution and resource terms.

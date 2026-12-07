@@ -1,12 +1,6 @@
-"""
-Unified audio-label evaluation.
-
-Field routing:
-- age / gender: exact string match, score 0 or 1 (embedding disabled for now)
-- all other scored fields incl. caption / contextual_inference: Qwen3.6-27B last-hidden-state mean pooling
-
-The evaluator matches long-audio segments by timestamp, scores every matched
-segment field, writes per-segment mean scores, and reports the dataset mean.
+"""SA-Eval attributes: frozen Qwen3.6 representations and closed-set matching.
+All reference segments are scored, missing predictions receive zero, and the
+reported overall score is the unweighted mean of field means.
 """
 
 from __future__ import annotations
@@ -70,8 +64,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--limit-samples", type=int, default=0)
     parser.add_argument("--limit-items", type=int, default=0)
     parser.add_argument("--time-tolerance-ms", type=int, default=TIME_TOLERANCE_MS)
-    parser.add_argument("--min-overlap-ratio", type=float, default=MIN_OVERLAP_RATIO)
-    parser.add_argument("--index-fallback", action="store_true")
 
     parser.add_argument("--qwen-hidden-model-path", required=True)
     parser.add_argument("--qwen-device", required=True)
@@ -83,7 +75,6 @@ def parse_args() -> argparse.Namespace:
     args = parser.parse_args()
     args.qwen_batch_size = max(1, args.qwen_batch_size)
     args.max_length = max(8, args.max_length)
-    args.min_overlap_ratio = max(0.0, min(1.0, args.min_overlap_ratio))
     return args
 
 
@@ -97,31 +88,8 @@ def dump_json(data, path: str):
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
-def time_to_ms(t) -> int:
-    if isinstance(t, (int, float)):
-        return int(t)
-    text = str(t).strip()
-    match = re.match(r"(\d{2}):(\d{2}):(\d{2})[,.](\d+)", text)
-    if match:
-        h, m, s, ms = int(match.group(1)), int(match.group(2)), int(match.group(3)), match.group(4)
-        return h * 3600000 + m * 60000 + s * 1000 + int(ms.ljust(3, "0")[:3])
-    try:
-        val = float(text)
-        # Heuristic: values < 1000 are likely seconds (e.g. "6.163") -> convert to ms
-        if val < 1000:
-            return int(val * 1000)
-        return int(val)
-    except ValueError:
-        return 0
-
-
 def path_stem(path: str) -> str:
     return os.path.splitext(os.path.basename(os.path.normpath(str(path))))[0]
-
-
-def sample_number(sample_id: str) -> Optional[str]:
-    match = re.search(r"(\d+)$", str(sample_id))
-    return match.group(1) if match else None
 
 
 def sample_id_from_json_path(path: str) -> str:
@@ -168,153 +136,8 @@ def discover_prediction_entries(model_output_path: str) -> List[Tuple[str, str]]
     return entries
 
 
-def load_manifest_gt_map(path: str) -> Dict[str, str]:
-    data = load_json(path)
-    if not isinstance(data, list):
-        return {}
-
-    gt_map = {}
-    for item in data:
-        if not isinstance(item, dict) or "new_json_path" not in item:
-            continue
-        json_path = str(item.get("new_json_path", "")).strip()
-        audio_path = str(item.get("new_audio_path", "")).strip()
-        if not json_path:
-            continue
-        if not os.path.isabs(json_path):
-            json_path = os.path.join(os.path.dirname(os.path.abspath(path)), json_path)
-        sample_id = path_stem(audio_path) if audio_path else sample_id_from_json_path(json_path)
-        gt_map[sample_id] = json_path
-        number = sample_number(sample_id)
-        if number:
-            gt_map[number] = json_path
-            gt_map[number.zfill(4)] = json_path
-    return gt_map
-
-
-def prepare_gt_source(gt_path: str) -> dict:
-    source = {"root": gt_path, "manifest_map": {}, "single_gt_path": None}
-    if os.path.isfile(gt_path):
-        manifest = load_manifest_gt_map(gt_path)
-        source["manifest_map"] = manifest
-        source["single_gt_path"] = None if manifest else gt_path
-        return source
-    if os.path.isdir(gt_path):
-        manifest_path = os.path.join(gt_path, "test.json")
-        if os.path.exists(manifest_path):
-            source["manifest_map"] = load_manifest_gt_map(manifest_path)
-        return source
-    logger.error("GT path does not exist: %s", gt_path)
-    return source
-
-
-def resolve_gt_file(gt_source: dict, sample_id: str) -> Optional[str]:
-    if gt_source["single_gt_path"]:
-        return gt_source["single_gt_path"]
-
-    number = sample_number(sample_id)
-    for key in (sample_id, number, number.zfill(4) if number else None):
-        if key and key in gt_source["manifest_map"]:
-            return gt_source["manifest_map"][key]
-
-    root = gt_source["root"]
-    if not os.path.isdir(root):
-        return None
-
-    candidates = []
-    if number:
-        candidates.extend([
-            os.path.join(root, f"json_{number}.json"),
-            os.path.join(root, f"json_{number.zfill(4)}.json"),
-            os.path.join(root, "json", f"json_{number}.json"),
-            os.path.join(root, "json", f"json_{number.zfill(4)}.json"),
-        ])
-    candidates.extend([os.path.join(root, f"{sample_id}.json"), os.path.join(root, "json", f"{sample_id}.json")])
-    return next((candidate for candidate in candidates if os.path.exists(candidate)), None)
-
-
 def interval_overlap_ms(a_start: int, a_end: int, b_start: int, b_end: int) -> int:
     return max(0, min(a_end, b_end) - max(a_start, b_start))
-
-
-def best_overlap_gt(p_start: int, p_end: int, gt_time_map: Dict[Tuple[int, int], int], min_ratio: float) -> Optional[int]:
-    p_duration = max(1, p_end - p_start)
-    best = None
-    for (gt_start, gt_end), gt_idx in gt_time_map.items():
-        gt_duration = max(1, gt_end - gt_start)
-        overlap = interval_overlap_ms(p_start, p_end, gt_start, gt_end)
-        if overlap <= 0:
-            continue
-        overlap_ratio = overlap / max(1, min(p_duration, gt_duration))
-        union = max(p_end, gt_end) - min(p_start, gt_start)
-        candidate = (overlap_ratio, overlap, overlap / max(1, union), gt_idx)
-        if best is None or candidate > best:
-            best = candidate
-    return None if best is None or best[0] < min_ratio else best[-1]
-
-
-def match_segments(pred_segs: List[dict], gt_segs: List[dict], args: argparse.Namespace) -> List[Tuple[int, int]]:
-    gt_time_map = {
-        (time_to_ms(seg.get("start_time", 0)), time_to_ms(seg.get("end_time", 0))): i
-        for i, seg in enumerate(gt_segs)
-    }
-    matched = []
-    for p_idx, seg in enumerate(pred_segs):
-        p_start = int(seg.get("start_time", 0))
-        p_end = int(seg.get("end_time", 0))
-        if (p_start, p_end) in gt_time_map:
-            matched.append((p_idx, gt_time_map[(p_start, p_end)]))
-            continue
-
-        best_gt = None
-        best_dist = float("inf")
-        for (gt_start, gt_end), gt_idx in gt_time_map.items():
-            dist = abs(gt_start - p_start) + abs(gt_end - p_end)
-            if dist < best_dist and dist <= args.time_tolerance_ms * 2:
-                best_dist = dist
-                best_gt = gt_idx
-        if best_gt is not None:
-            matched.append((p_idx, best_gt))
-            continue
-
-        overlap_gt = best_overlap_gt(p_start, p_end, gt_time_map, args.min_overlap_ratio)
-        if overlap_gt is not None:
-            matched.append((p_idx, overlap_gt))
-
-    if not matched and args.index_fallback and pred_segs and gt_segs:
-        matched = [(i, i) for i in range(min(len(pred_segs), len(gt_segs)))]
-    return matched
-
-
-def load_data(args: argparse.Namespace) -> List[Tuple[str, List[dict], List[dict], List[Tuple[int, int]]]]:
-    entries = discover_prediction_entries(args.model_output_dir)
-    if args.limit_samples:
-        entries = entries[: args.limit_samples]
-    gt_source = prepare_gt_source(args.gt_dir)
-
-    samples = []
-    total_pred = total_gt = total_matched = 0
-    for sample_id, pred_path in entries:
-        gt_path = resolve_gt_file(gt_source, sample_id)
-        if not gt_path or not os.path.exists(gt_path):
-            logger.warning("Missing GT for %s: %s", sample_id, gt_path)
-            continue
-        pred_segs = load_json(pred_path)
-        gt_data = load_json(gt_path)
-        gt_segs = gt_data.get("audio_segments", gt_data if isinstance(gt_data, list) else [])
-        matched = match_segments(pred_segs, gt_segs, args)
-        if pred_segs and gt_segs and not matched:
-            logger.warning("No matched segments for %s | pred=%d gt=%d", sample_id, len(pred_segs), len(gt_segs))
-        samples.append((sample_id, pred_segs, gt_segs, matched))
-        total_pred += len(pred_segs)
-        total_gt += len(gt_segs)
-        total_matched += len(matched)
-
-    logger.info(
-        "Loaded %d samples | pred segs: %d, gt segs: %d, matched: %d (%.1f%%)",
-        len(samples), total_pred, total_gt, total_matched, 100.0 * total_matched / max(total_pred, 1),
-    )
-    return samples
 
 
 def active_fields(args: argparse.Namespace) -> List[str]:
@@ -323,26 +146,6 @@ def active_fields(args: argparse.Namespace) -> List[str]:
             raise ValueError(f"Unknown field: {args.field}")
         return [args.field]
     return list(FIELDS)
-
-
-def is_unlabeled(value, field: str) -> bool:
-    if value is None:
-        return True
-    if isinstance(value, str):
-        return value.strip() in UNLABELED_MARKERS
-    return False
-
-
-def skip_reason(field: str, pred_val, gt_val) -> Optional[str]:
-    if field in EXCLUDED_FIELDS:
-        return "excluded"
-    if field not in FIELDS:
-        return "unknown_field"
-    if is_unlabeled(pred_val, field) or is_unlabeled(gt_val, field):
-        return "unlabeled"
-    if not str(pred_val).strip() or not str(gt_val).strip():
-        return "empty"
-    return None
 
 
 def normalize_text(text: str) -> str:
@@ -374,35 +177,6 @@ def exact_score(field: str, prediction: str, ground_truth: str) -> Optional[dict
         "scorer": SCORER_BY_FIELD["rule"],
         "backend": "rule",
     }
-
-
-def collect_items(samples: List, fields: List[str]) -> Tuple[List[dict], Dict[Tuple[int, int, str], dict]]:
-    items = []
-    raw_lookup = {}
-    for sample_idx, (_sample_id, pred_segs, gt_segs, matched_pairs) in enumerate(samples):
-        for match_idx, (p_idx, g_idx) in enumerate(matched_pairs):
-            pred_seg = pred_segs[p_idx]
-            gt_seg = gt_segs[g_idx]
-            for field in fields:
-                pred_val = pred_seg.get(field, "")
-                gt_val = gt_seg.get(field, "")
-                reason = skip_reason(field, pred_val, gt_val)
-                key = (sample_idx, match_idx, field)
-                raw_lookup[key] = {
-                    "prediction": "" if pred_val is None else str(pred_val),
-                    "ground_truth": "" if gt_val is None else str(gt_val),
-                    "skip_reason": reason,
-                }
-                if reason:
-                    continue
-                items.append({
-                    "sample_idx": sample_idx,
-                    "match_idx": match_idx,
-                    "field": field,
-                    "prediction": str(pred_val).strip(),
-                    "ground_truth": str(gt_val).strip(),
-                })
-    return items, raw_lookup
 
 
 def resolve_torch_dtype(name: str):
@@ -617,7 +391,7 @@ def aggregate(samples: List, score_lookup: Dict[Tuple[int, int, str], dict], fie
             "count": len(values),
         }
 
-    dataset_mean = round(float(np.mean(segment_values)), 6) if segment_values else None
+    dataset_mean = round(float(np.mean([field_scores[field]["mean"] for field in fields])), 6) if segment_values else None
     return {
         "overall_score": dataset_mean,
         "dataset_mean_score": dataset_mean,
@@ -637,7 +411,7 @@ def aggregate(samples: List, score_lookup: Dict[Tuple[int, int, str], dict], fie
             "match_fields": sorted(MATCH_FIELDS & set(fields)),
             "qwen_hidden_fields": sorted(QWEN_HIDDEN_FIELDS & set(fields)),
         },
-        "score_definition": "age/gender use exact match (0 or 1). Other fields use cosine_similarity clipped to [0, 1].",
+        "score_definition": "SA-Eval: 15 field means averaged equally; missing or failed predictions score zero. Age/gender exact match; other fields frozen hidden-state clipped cosine.",
     }
 
 
@@ -865,14 +639,152 @@ def save_outputs(args: argparse.Namespace, samples: List, raw_lookup: dict, scor
     save_match_outputs(samples, raw_lookup, score_lookup, fields, args.output_dir)
 
 
-def log_no_scorable_diagnostics(raw_lookup: dict):
-    reason_counts = Counter(raw.get("skip_reason") or "scorable" for raw in raw_lookup.values())
-    logger.error("No scorable items. Skip reason counts: %s", dict(reason_counts))
+def reference_entries(path):
+    from pathlib import Path
+    path = Path(path)
+    if path.is_dir():
+        manifest = path / "test.json"
+        if manifest.is_file():
+            data = load_json(str(manifest))
+            if isinstance(data, list) and data and isinstance(data[0], dict) and "new_json_path" in data[0]:
+                return reference_entries(manifest)
+        return [(sample_id_from_json_path(str(item)), item) for item in sorted(path.glob("*.json"))]
+    data = load_json(str(path))
+    if isinstance(data, list) and data and isinstance(data[0], dict) and "new_json_path" in data[0]:
+        entries = []
+        for item in data:
+            target = Path(item["new_json_path"])
+            if not target.is_absolute():
+                target = path.parent / target
+            entries.append((path_stem(item["new_audio_path"]), target))
+        return entries
+    predictions = discover_prediction_entries(_EVALUATION_OUTPUT)
+    sample = predictions[0][0] if len(predictions) == 1 else sample_id_from_json_path(str(path))
+    return [(sample, path)]
+
+
+def load_data(args):
+    global _EVALUATION_OUTPUT
+    _EVALUATION_OUTPUT = args.model_output_dir
+    entries = reference_entries(args.gt_dir)
+    if args.limit_samples:
+        entries = entries[:args.limit_samples]
+    predictions = dict(discover_prediction_entries(args.model_output_dir))
+    samples, seen = [], set()
+    for sample_id, gt_path in entries:
+        if sample_id in seen:
+            raise ValueError(f"Duplicate reference recording ID: {sample_id}")
+        seen.add(sample_id)
+        data = load_json(str(gt_path))
+        gt = data.get("audio_segments", data.get("segments", [])) if isinstance(data, dict) else data
+        if not isinstance(gt, list) or not gt or not all(isinstance(s, dict) for s in gt):
+            raise ValueError(f"Invalid/empty reference segments: {gt_path}")
+        prediction = []
+        path = predictions.get(sample_id)
+        if path:
+            try:
+                data = load_json(path)
+                if isinstance(data, list):
+                    prediction = [item for item in data if isinstance(item, dict)]
+            except (OSError, ValueError):
+                logger.warning("Unparsable prediction, scored as zero: %s", path)
+        pairs = match_segments(prediction, gt, args)
+        mapped = {g: p for p, g in pairs}
+        complete = []
+        for g in range(len(gt)):
+            if g in mapped:
+                complete.append((mapped[g], g))
+            else:
+                prediction.append({})
+                complete.append((len(prediction)-1, g))
+        samples.append((sample_id, prediction, gt, complete))
+    return samples
+
+
+def match_segments(pred_segs, gt_segs, args):
+    # Fixed reference timeline: one prediction may match only one reference.
+    unused = set(range(len(pred_segs)))
+    pairs = []
+    for g, gt in enumerate(gt_segs):
+        start = time_to_ms(gt.get("start_time", 0))
+        end = time_to_ms(gt.get("end_time", 0))
+        candidates = []
+        for p in unused:
+            prediction = pred_segs[p]
+            try:
+                distance = abs(int(prediction["start_time"])-start)+abs(int(prediction["end_time"])-end)
+            except (KeyError, TypeError, ValueError):
+                continue
+            if distance <= args.time_tolerance_ms*2:
+                candidates.append((distance, p))
+        if candidates:
+            _, p = min(candidates)
+            unused.remove(p)
+            pairs.append((p, g))
+    return pairs
+
+
+def time_to_ms(value):
+    # Exported numeric timestamps are ms; reference decimal strings are seconds.
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return round(value*1000)
+    text = str(value).strip().replace(",", ".")
+    if ":" in text:
+        seconds = 0.0
+        for part in text.split(":"):
+            seconds = seconds*60 + float(part)
+        return round(seconds*1000)
+    return round(float(text)*1000)
+
+
+def canonicalize(field, value):
+    import unicodedata
+    if value is None:
+        return "无" if field in {"paralinguistic", "background_sound"} else ""
+    text = unicodedata.normalize("NFKC", str(value)).strip().casefold()
+    compact = re.sub(r"\s+", "", text)
+    if compact in {"none", "null", "无", "没有", "noevent", "nosound"}:
+        return "无"
+    aliases = {
+        "gender": {"男": "男声", "男性": "男声", "male": "男声", "m": "男声",
+                   "女": "女声", "女性": "女声", "female": "女声", "f": "女声"},
+        "age": {"child": "儿童", "children": "儿童", "teenager": "少年", "teen": "少年",
+                "youngadult": "青年", "middleaged": "中年", "elderly": "老年", "senior": "老年"},
+    }
+    return aliases.get(field, {}).get(compact, text)
+
+
+def collect_items(samples, fields):
+    items, raw_lookup = [], {}
+    for sample_idx, (sample_id, predictions, reference, pairs) in enumerate(samples):
+        for match_idx, (p, g) in enumerate(pairs):
+            pred, gt = predictions[p], reference[g]
+            for field in fields:
+                if field not in gt:
+                    raise ValueError(f"Missing reference attribute: {sample_id} segment {g} field {field}")
+                predicted = canonicalize(field, pred.get(field)) if field in pred else ""
+                target = canonicalize(field, gt[field])
+                if not target or target == "未标注":
+                    raise ValueError(f"Unannotated reference attribute: {sample_id} segment {g} field {field}")
+                key = (sample_idx, match_idx, field)
+                raw_lookup[key] = {"prediction": predicted, "ground_truth": target,
+                    "skip_reason": None}
+                if not predicted or predicted == "未标注":
+                    raw_lookup[key].update(score=0.0, score_method="missing_prediction",
+                                           backend="rule", scorer="zero")
+                else:
+                    items.append({"sample_idx": sample_idx, "match_idx": match_idx,
+                        "field": field, "prediction": predicted, "ground_truth": target})
+    return items, raw_lookup
 
 
 def main():
     args = parse_args()
     fields = active_fields(args)
+    if args.limit_items:
+        raise ValueError("Use --limit-samples for a reference subset; --limit-items would change the SA-Eval denominator.")
     logger.info("Dataset: %s", args.dataset)
     logger.info("Fields: %s", ",".join(fields))
     logger.info("Match fields: %s", ",".join(sorted(MATCH_FIELDS & set(fields))) or "none")
@@ -887,11 +799,10 @@ def main():
         raise SystemExit(1)
 
     items, raw_lookup = collect_items(samples, fields)
-    if not items:
-        log_no_scorable_diagnostics(raw_lookup)
-        raise SystemExit(1)
-
-    score_lookup = score_items(items, args)
+    score_lookup = score_items(items, args) if items else {}
+    for key, raw in raw_lookup.items():
+        if raw.get("score_method") == "missing_prediction":
+            score_lookup[key] = dict(raw)
     results = aggregate(samples, score_lookup, fields)
     results.update({
         "dataset": args.dataset,

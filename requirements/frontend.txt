@@ -1,0 +1,10 @@
+# Paper frontend; uses packaged FullSubNet/MOSS inference sources.
+torch==2.11.0
+torchaudio==2.11.0
+transformers==5.8.1
+numpy==2.2.6
+scipy==1.15.3
+librosa==0.11.0
+soundfile==0.13.1
+av>=14,<20
+safetensors>=0.6.2,<1

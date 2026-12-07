@@ -1,145 +1,76 @@
 [
   {
-    "name": "VibeVoice-ASR-HF",
-    "repo_id": "microsoft/VibeVoice-ASR-HF",
-    "revision": "f22241c2062b3b25272bf117397e03d73381037a",
-    "reference_configs": [
+    "name": "FullSubNet",
+    "source_url": "https://github.com/Audio-WestlakeU/FullSubNet/releases/tag/v0.2",
+    "files": [
       {
-        "file": "config.json",
-        "sha256": "89e5f9e4932e72cd8ace355e80b8c5c0e4ac6f6a92e97bf47e8b8ffdca1035e0"
-      },
-      {
-        "file": "generation_config.json",
-        "sha256": "0d18916d2ae79a3cebc7b05d99fd66203c6180a64dfeb4586856c104bcd46e32"
-      },
-      {
-        "file": "model.safetensors.index.json",
-        "sha256": "c807b82f9bb711f0fd3cc9cc138abccb3bcb1e27a002605cc4fbb3c113d322f3"
-      },
-      {
-        "file": "processor_config.json",
-        "sha256": "918e2554dde40a1558a2c9c5f1ae4e077b594c00c14276f776ad67c73a2eb6a6"
-      },
-      {
-        "file": "tokenizer_config.json",
-        "sha256": "64029a57ca4f977c2f50fe95dda323a923d4b5f9e31836257610c0362c8e683c"
-      }
-    ],
-    "huggingface_url": "https://huggingface.co/microsoft/VibeVoice-ASR-HF",
-    "revision_url": "https://huggingface.co/microsoft/VibeVoice-ASR-HF/tree/f22241c2062b3b25272bf117397e03d73381037a",
-    "required_files": [
-      "config.json",
-      "model.safetensors.index.json",
-      "processor_config.json",
-      "tokenizer.json",
-      "tokenizer_config.json",
-      "chat_template.jinja"
-    ],
-    "reference_weight_metadata": [
-      {
-        "file": "model-00001-of-00008.safetensors",
-        "sha256": "580189757a1c737ecc6fad16e633b922bc73220268356e31362c24365f081095",
-        "bytes": 2488346304,
-        "source": "local Hugging Face download cache; raw shard not rehashed"
-      },
-      {
-        "file": "model-00002-of-00008.safetensors",
-        "sha256": "65e419d28fc8c87d6938ec611c7b425b38e391c80a2df59c2b4935f6fd65c7c2",
-        "bytes": 2389316008,
-        "source": "local Hugging Face download cache; raw shard not rehashed"
-      },
-      {
-        "file": "model-00003-of-00008.safetensors",
-        "sha256": "30f574c764550d26c654cc3f5dd000b90b0c3305db955267c577001c1013fdf7",
-        "bytes": 2466376400,
-        "source": "local Hugging Face download cache; raw shard not rehashed"
-      },
-      {
-        "file": "model-00004-of-00008.safetensors",
-        "sha256": "8fa3d9350f0a8cc97524617ff582e451159bfdba2ef0b2e372a627518ef681b1",
-        "bytes": 2466376432,
-        "source": "local Hugging Face download cache; raw shard not rehashed"
-      },
-      {
-        "file": "model-00005-of-00008.safetensors",
-        "sha256": "5015ecacc86d897d20d5e42ba52ef83355d42f587d3b158ff897ec94847bd083",
-        "bytes": 2499431160,
-        "source": "local Hugging Face download cache; raw shard not rehashed"
-      },
-      {
-        "file": "model-00006-of-00008.safetensors",
-        "sha256": "7463d75607185c118925cea6a60a5698aaa6f428e626bcee774572bdc28ef55d",
-        "bytes": 1831435704,
-        "source": "local Hugging Face download cache; raw shard not rehashed"
-      },
-      {
-        "file": "model-00007-of-00008.safetensors",
-        "sha256": "b52aa2fab9640bcac5201a278f540b018c439ed4e99516d9ff30ea1ae399525e",
-        "bytes": 2482226384,
-        "source": "local Hugging Face download cache; raw shard not rehashed"
-      },
-      {
-        "file": "model-00008-of-00008.safetensors",
-        "sha256": "a66ced85b619507e1970dc51be45786ff55803ccc63658765e412ea23d9a8ace",
-        "bytes": 37262376,
-        "source": "local Hugging Face download cache; raw shard not rehashed"
+        "url": "https://github.com/Audio-WestlakeU/FullSubNet/releases/download/v0.2/fullsubnet_best_model_58epochs.tar",
+        "local": "fullsubnet_best_model_58epochs.tar",
+        "bytes": 67669069,
+        "sha256": "482615e9709d2d6c10ee0d24f9844ad2da2dae3c0cf897f014839c365917a2e0"
       }
     ]
   },
   {
-    "name": "Qwen3-ASR-1.7B",
-    "repo_id": "Qwen/Qwen3-ASR-1.7B",
-    "revision": "7278e1e70fe206f11671096ffdd38061171dd6e5",
-    "reference_configs": [
-      {
-        "file": "chat_template.json",
-        "sha256": "75a8cfca24f00de72d796fbfed6858fc9614ef3dabd8696684cc3bc03a9c58ff"
-      },
-      {
-        "file": "config.json",
-        "sha256": "2e74a751548b8ad7d7526d29365ad8144c345d8b412b1152d25dc6698452712f"
-      },
-      {
-        "file": "configuration.json",
-        "sha256": "c57f6a580d63f7465c6a22ba95847aee05a1ae1181f5abddffb943d9febda061"
-      },
-      {
-        "file": "generation_config.json",
-        "sha256": "1da527824d81e07118facff437e03f2e24a23311e3bdeb2368973fe77e5f275c"
-      },
-      {
-        "file": "model.safetensors.index.json",
-        "sha256": "f994739fe38e5210b9e3e8ce6c6307315e2ceac3cb630e7b7414d69dce520f60"
-      },
-      {
-        "file": "preprocessor_config.json",
-        "sha256": "45e120a4eda2c20c5d7f2ea9354e63536bf35e27aa573fb7cdf78017b378770d"
-      },
-      {
-        "file": "tokenizer.json",
-        "sha256": "2b8bff9d37f1cac4599d1cbef31ea00dc7bc00ecd2a6a33df569d8370ac52c74"
-      },
-      {
-        "file": "tokenizer_config.json",
-        "sha256": "dca5eb13825f705d1f85ddf9d83a8662e938eafb46f874ab53296edff9e89bfb"
-      },
-      {
-        "file": "vocab.json",
-        "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
-      }
-    ],
-    "revision_source": "Public upstream snapshot; original ModelScope revision was not recorded",
-    "huggingface_url": "https://huggingface.co/Qwen/Qwen3-ASR-1.7B",
-    "revision_url": "https://huggingface.co/Qwen/Qwen3-ASR-1.7B/tree/7278e1e70fe206f11671096ffdd38061171dd6e5",
+    "name": "MOSS-Transcribe-Diarize",
+    "repo_id": "OpenMOSS-Team/MOSS-Transcribe-Diarize",
+    "revision": "704aa4a9c304e8520be88901e0d1960158ef5b15",
     "required_files": [
       "config.json",
       "model.safetensors.index.json",
+      "tokenizer.json",
+      "processor_config.json",
       "preprocessor_config.json",
-      "tokenizer_config.json",
-      "chat_template.json",
-      "generation_config.json",
-      "vocab.json",
-      "merges.txt"
+      "configuration_moss_transcribe_diarize.py",
+      "modeling_moss_transcribe_diarize.py",
+      "processing_moss_transcribe_diarize.py"
+    ]
+  },
+  {
+    "name": "emotion2vec_plus_large",
+    "repo_id": "emotion2vec/emotion2vec_plus_large",
+    "revision": "6c303ba",
+    "files": [
+      {
+        "remote": "config.yaml",
+        "local": "config.yaml",
+        "sha256": "f4fa0eb82cc78bfebb43c56d68791afb01788085a18897d20999af7bc45d51d3",
+        "bytes": 5552
+      },
+      {
+        "remote": "configuration.json",
+        "local": "configuration.json",
+        "sha256": "8b6a745213025c7d4565f9f074cfef1b5cd5ef76e38e2a8f7f8a3db271e735b2",
+        "bytes": 343
+      },
+      {
+        "remote": "tokens.txt",
+        "local": "tokens.txt",
+        "sha256": "866121e470057b847d7a50e9923509141fb2924392f53385a186482a1ec0fb7f",
+        "bytes": 119
+      },
+      {
+        "remote": "model.pt",
+        "local": "model.pt",
+        "sha256": "be501a01f26fcdc7663a062dff86af839afbaef7c4de32f5e42d7e1ad2784da4",
+        "bytes": 1945790254
+      },
+      {
+        "remote": "README.md",
+        "local": "README.md"
+      }
+    ]
+  },
+  {
+    "name": "PretrainedSED",
+    "source_url": "https://github.com/fschmid56/PretrainedSED/releases/tag/v0.0.1",
+    "files": [
+      {
+        "url": "https://github.com/fschmid56/PretrainedSED/releases/download/v0.0.1/BEATs_strong_1.pt",
+        "local": "BEATs_strong_1.pt",
+        "bytes": 364091999,
+        "sha256": "db13a79ae90a0cfd0f9911a6a1d8cdb89324322bee642dcfe32de022123b8b54"
+      }
     ]
   },
   {
@@ -299,28 +230,5 @@
         "source": "local Hugging Face download cache; raw shard not rehashed"
       }
     ]
-  },
-  {
-    "name": "CleanMel",
-    "repo_id": "WestlakeAudioLab/CleanMel",
-    "revision": "131972f1ed1ba705a24c402fd054862b6a17e348",
-    "files": [
-      {
-        "remote": "ckpts/CleanMel/offline_CleanMel_S_mask.ckpt",
-        "local": "enhancement/offline_CleanMel_S_mask.ckpt",
-        "sha256": "2209e32bc37cba6c901ec3f04a31b0d12f60074b34816edca4bdb5d58ce33a72",
-        "huggingface_url": "https://huggingface.co/WestlakeAudioLab/CleanMel/blob/131972f1ed1ba705a24c402fd054862b6a17e348/ckpts/CleanMel/offline_CleanMel_S_mask.ckpt",
-        "download_url": "https://huggingface.co/WestlakeAudioLab/CleanMel/resolve/131972f1ed1ba705a24c402fd054862b6a17e348/ckpts/CleanMel/offline_CleanMel_S_mask.ckpt"
-      },
-      {
-        "remote": "ckpts/Vocos/vocos_offline.pt",
-        "local": "vocos/vocos_offline.pt",
-        "sha256": "f55c3f8cd69ab92e97578d5a99f7207ece6e2c08ccde801a8402e9fa77b72d14",
-        "huggingface_url": "https://huggingface.co/WestlakeAudioLab/CleanMel/blob/131972f1ed1ba705a24c402fd054862b6a17e348/ckpts/Vocos/vocos_offline.pt",
-        "download_url": "https://huggingface.co/WestlakeAudioLab/CleanMel/resolve/131972f1ed1ba705a24c402fd054862b6a17e348/ckpts/Vocos/vocos_offline.pt"
-      }
-    ],
-    "huggingface_url": "https://huggingface.co/WestlakeAudioLab/CleanMel",
-    "revision_url": "https://huggingface.co/WestlakeAudioLab/CleanMel/tree/131972f1ed1ba705a24c402fd054862b6a17e348"
   }
 ]

@@ -1,0 +1,10 @@
+# Original PretrainedSED BEATs-only inference dependency closure.
+torch==2.11.0
+torchaudio==2.11.0
+numpy>=1.26,<2
+scipy>=1.11,<2
+pandas>=2,<3
+librosa==0.11.0
+soundfile==0.13.1
+dcase-util>=0.2,<1
+sed_scores_eval==0.0.3

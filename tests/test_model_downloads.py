@@ -54,7 +54,8 @@ class ModelDownloadTests(unittest.TestCase):
         result = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "scripts/download_models.py"), "--list"], check=True, capture_output=True, text=True)
         self.assertIn("https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct", result.stdout)
         self.assertNotIn("Qwen3-Omni-30B-A3B-Thinking", result.stdout)
-        self.assertIn("https://huggingface.co/WestlakeAudioLab/CleanMel", result.stdout)
+        self.assertIn("https://huggingface.co/OpenMOSS-Team/MOSS-Transcribe-Diarize", result.stdout)
+        self.assertNotIn("VibeVoice", result.stdout)
 
     def test_release_selects_only_official_instruct(self):
         models = json.loads((ROOT / "configs/models.json").read_text())

@@ -999,9 +999,8 @@ def _run_text_refine_pass(
     input_workers: int,
 ) -> None:
     """ASR text refinement pre-pass — correct errors in segment text before labeling."""
-    refine_sp = SamplingParams(
-        temperature=0.1, top_p=0.9, max_tokens=512,
-    )
+    # Long MOSS speaker turns can exceed the old short-segment budget.
+    configured_budget = os.environ.get("OMNI_TRANSCRIPT_MAX_TOKENS")
 
     refine_prompt = (
         "你正在审校一段短音频的 ASR 转录文本。你的任务是比对音频和给定的参考转录，"
@@ -1031,12 +1030,17 @@ def _run_text_refine_pass(
                     {"type": "text", "text": prompt_text},
                 ]},
             ]
-            text = processor.apply_chat_template(conversation, tokenize=False, add_generation_prompt=True)
+            text = processor.apply_chat_template(conversation, tokenize=False, add_generation_prompt=True, enable_thinking=omni_enable_thinking())
             audio_data, sr = librosa.load(item["wav"], sr=processor.feature_extractor.sampling_rate)
             inputs.append({"prompt": text, "multi_modal_data": {"audio": audio_data}})
 
+        token_lengths = [len(processor.tokenizer.encode(item["text"], add_special_tokens=False)) for _, item in chunk]
+        budget = int(configured_budget) if configured_budget else min(8192, max(512, max(token_lengths) * 2 + 128))
+        refine_sp = SamplingParams(temperature=0.1, top_p=0.9, max_tokens=budget)
         outputs = llm.generate(inputs, sampling_params=refine_sp)
         for (_item_idx, item), output in zip(chunk, outputs):
+            if output.outputs[0].finish_reason == "length":
+                raise RuntimeError("Transcript refinement reached its token limit; increase OMNI_TRANSCRIPT_MAX_TOKENS.")
             corrected = output.outputs[0].text.strip().strip('"').strip()
             if corrected and corrected != item["text"]:
                 item["text"] = corrected

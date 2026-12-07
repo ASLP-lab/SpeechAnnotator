@@ -37,7 +37,7 @@ Supporting modules construct the timeline and acoustic priors. Shared segment ke
   <img src="assets/paper-architecture.png" alt="Original Figure 1 from the SpeechAnnotator paper: input preprocessing, prior evidence extractors, planning, labeling, review, and output." width="100%">
 </p>
 
-*Figure 1 from our paper: SpeechAnnotator framework overview. The original image is included without modification.* The current source snapshot uses CleanMel, VibeVoice, Qwen3-ASR, and DataSpeech in its frontend and prior extraction stages.
+*Figure 1 from our paper: SpeechAnnotator framework overview. The original image is included without modification.* The release uses FullSubNet, MOSS, and Omni transcript refinement. DataSpeech uses enhanced audio; Emotion2vec and SED use original audio segments.
 
 ### ✨ Features
 
@@ -165,7 +165,7 @@ cd SpeechAnnotator
 
 ### 1. Environment Setup
 
-Prepare Linux x86_64, an NVIDIA driver, Conda, a complete CUDA toolkit, C++ build tools, FFmpeg, and libsndfile. Set `CUDA_HOME` to your toolkit when building Mamba or compiling CUDA kernels.
+Prepare Linux x86_64, an NVIDIA driver, Conda, a complete CUDA toolkit, C++ build tools, FFmpeg, and libsndfile. Set `CUDA_HOME` to your toolkit when compiling CUDA kernels.
 
 The reference configuration used **8 × NVIDIA RTX PRO 5000 GPUs with 72 GB per GPU**. This records the original development topology; it is not a measured minimum requirement. GPU counts, tensor parallelism, and memory utilization must be configured together.
 
@@ -173,17 +173,14 @@ The pipeline uses separate environments to accommodate different model runtimes:
 
 | Environment | Python | Purpose | Dependencies |
 |---|---|---|---|
-| `data` | 3.10 | VibeVoice, segmentation, acoustic features, evaluation, text-model clients | [data.txt](requirements/data.txt) |
-| `CleanMel` | 3.12 | Speech enhancement | [CleanMel.txt](requirements/CleanMel.txt) |
-| `asr` | 3.12 | Qwen3-ASR inference | [asr.txt](requirements/asr.txt) |
-| `omni` | 3.12 | Qwen3-Omni inference and the Qwen3.6 server | [omni.txt](requirements/omni.txt) |
+| `data` | 3.10 | Segmentation, features, evaluation and text clients | [data.txt](requirements/data.txt) |
+| `frontend` | 3.12 | FullSubNet and MOSS | [frontend.txt](requirements/frontend.txt) |
+| `emotion` | 3.10 | Emotion2vec | [emotion.txt](requirements/emotion.txt) |
+| `sed` | 3.12 | BEATs-SED | [sed.txt](requirements/sed.txt) |
+| `omni` | 3.12 | Qwen3-Omni and Qwen3.6 server | [omni.txt](requirements/omni.txt) |
 
 ```bash
-# Example for the reference Blackwell GPU architecture.
-# Change this value for your own GPU.
-export TORCH_CUDA_ARCH_LIST=12.0
 bash scripts/create_envs.sh
-
 cp configs/local.env.example configs/local.env
 ```
 
@@ -207,6 +204,8 @@ The downloader retains tokenizer, preprocessing, and chat-template files alongsi
 
 ### 3. Install DataSpeech Resources
 
+[Download DataSpeech resources](https://github.com/ASLP-lab/SpeechAnnotator/releases/download/v0.1.0/dataspeech-resources.tar.gz). This unchanged resource bundle is reusable with the paper-aligned source.
+
 The source package is distributed with a separate **`dataspeech-resources.tar.gz`** attachment, approximately **401 MiB**. Obtain this archive together with the source release and install it:
 
 ```bash
@@ -215,7 +214,7 @@ python3 scripts/install_resources.py /path/to/dataspeech-resources.tar.gz
 
 The installer checks file sizes and SHA-256 hashes before restoring the resources to `resources/dataspeech/`. These resources include the phonetic frontend models, dictionaries, NLTK data, and native text normalizer needed for phoneme-based speaking-rate estimation. The native normalizer requires **Python 3.10 on Linux x86_64**.
 
-If you choose custom locations, set `MODEL_ROOT`, `CLEANMEL_WEIGHTS_DIR`, and `DATASPEECH_RESOURCE_DIR` in `configs/local.env` accordingly.
+If you choose custom locations, set `MODEL_ROOT` and `DATASPEECH_RESOURCE_DIR` in `configs/local.env` accordingly.
 
 ### 4. Prepare an Audio Manifest
 
@@ -228,7 +227,7 @@ Create a JSON array with one item per recording:
 ]
 ```
 
-Relative audio paths resolve against the manifest directory. Each recording must have a unique filename stem because that stem becomes its output directory name.
+WAV, MP3, M4A, and other FFmpeg-decodable formats are supported. Compressed inputs are decoded to PCM WAV at their original sampling rate. Relative audio paths resolve against the manifest directory. Each recording must have a unique filename stem because that stem becomes its output directory name.
 
 ### 5. Run Inference
 
@@ -243,7 +242,7 @@ bash bin/run_manifest.sh --manifest /path/to/manifest.json \
 bash bin/run_manifest.sh --manifest /path/to/manifest.json \
   --output-root outputs/my_run --check
 
-# Run all stages; the reserved stage 6 is skipped automatically.
+# Run all paper pipeline stages.
 bash bin/run_manifest.sh 1 12 --manifest /path/to/manifest.json \
   --output-root outputs/my_run
 ```
@@ -287,14 +286,14 @@ python3 eval/Bench/build_annotated_manifest.py \
 Set **`EVAL_MODE=1` in `configs/local.env`**, then run:
 
 ```bash
-bash bin/run_manifest.sh 3 12 --manifest /path/to/eval_manifest.json \
+bash bin/run_manifest.sh 1 12 --manifest /path/to/eval_manifest.json \
   --output-root outputs/eval_run
 
 bash bin/evaluate.sh --model-output-dir outputs/eval_run \
   --gt-dir /path/to/eval_manifest.json --output-dir outputs/metrics
 ```
 
-This mode uses reference boundaries and speaker assignments at stage 3; stage 4 still runs Qwen3-ASR. It evaluates downstream processing with reference segmentation. Restore `EVAL_MODE=0` before processing raw audio through stages 1–12. Configuration files are sourced by the launchers, so edit the configuration value rather than relying on an environment prefix that it may overwrite.
+This mode preserves reference boundaries, speaker identifiers, and transcripts, skipping MOSS and transcript refinement while retaining enhancement and all three priors. Restore `EVAL_MODE=0` before processing raw audio.
 
 The bundled attribute scorer uses the following methods:
 
@@ -303,32 +302,35 @@ The bundled attribute scorer uses the following methods:
 | `gender`, `age` | Normalized exact matching |
 | `caption`, `contextual_inference`, `environment`, `accent`, `tone`, `emotion`, `pitch`, `speed`, `rhythm`, `texture`, `pronunciation`, `background_sound`, `paralinguistic` | Qwen3.6 last-hidden-state mean pooling and cosine similarity, with the evaluator's exact-match shortcut |
 
-The evaluator writes `evaluation_report.json` with field scores, counts, and a dataset mean. The dataset score averages scored segment means. Missing or unlabeled values are excluded, so report coverage and counts with scores. Separate ASR and speaker-aware text metrics are available in `eval/Eval_pipeline/`.
+The evaluator writes `evaluation_report.json`. Missing, failed, or unparsable predictions score zero; all reference segments remain in the denominator. The overall score is the unweighted mean of 15 field means. Canonical no-event labels are retained.
 
-These commands run the current reference-segmented implementation. Its ASR step, missing-value handling, and score aggregation differ from the paper protocol described above.
+Each reference segment must contain every requested attribute. Evaluation iterates reference files, including recordings with missing prediction files.
+
+Timeline metrics run separately as character-level CER, cpCER, and tcpCER, using meeteval 0.4.3 and interpolated character timings within segments. The default collar is 0.25 seconds and is configurable.
+
+```bash
+.venvs/data/bin/python eval/timeline_eval.py \
+  --manifest /path/to/eval_manifest.json \
+  --prediction-root outputs/my_run \
+  --output outputs/metrics/timeline.json
+```
 
 ## 🤗 Pretrained Models
 
-| Component | Official Hugging Face weights | Local path below `models/` |
+| Component | Official checkpoints | Local path below models/ |
 |---|---|---|
-| Enhancement | [CleanMel offline S mask](https://huggingface.co/WestlakeAudioLab/CleanMel/blob/131972f1ed1ba705a24c402fd054862b6a17e348/ckpts/CleanMel/offline_CleanMel_S_mask.ckpt) | `CleanMel/enhancement/offline_CleanMel_S_mask.ckpt` |
-| Vocoder | [Vocos offline](https://huggingface.co/WestlakeAudioLab/CleanMel/blob/131972f1ed1ba705a24c402fd054862b6a17e348/ckpts/Vocos/vocos_offline.pt) | `CleanMel/vocos/vocos_offline.pt` |
-| Speaker segmentation and initial transcription | [microsoft/VibeVoice-ASR-HF](https://huggingface.co/microsoft/VibeVoice-ASR-HF) | `VibeVoice-ASR-HF/` |
-| Segment retranscription | [Qwen/Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | `Qwen3-ASR-1.7B/` |
-| Audio understanding and segment annotation | [Qwen/Qwen3-Omni-30B-A3B-Instruct](https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct) | `Qwen3-Omni-30B-A3B-Instruct/` |
-| Planning, review, postprocessing, and embedding evaluation | [Qwen/Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B) | `Qwen3.6-27B/` |
+| Speech enhancement | [FullSubNet, original 58-epoch checkpoint](https://github.com/Audio-WestlakeU/FullSubNet/releases/tag/v0.2) | `FullSubNet/fullsubnet_best_model_58epochs.tar` |
+| Diarized transcription | [OpenMOSS-Team/MOSS-Transcribe-Diarize](https://huggingface.co/OpenMOSS-Team/MOSS-Transcribe-Diarize) | `MOSS-Transcribe-Diarize/` |
+| Emotion prior | [emotion2vec/emotion2vec_plus_large](https://huggingface.co/emotion2vec/emotion2vec_plus_large) | `emotion2vec_plus_large/` |
+| Sound-event prior | [PretrainedSED BEATs strong](https://github.com/fschmid56/PretrainedSED/releases/tag/v0.0.1) | `PretrainedSED/BEATs_strong_1.pt` |
+| Transcript refinement and audio annotation | [Qwen/Qwen3-Omni-30B-A3B-Instruct](https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct) | `Qwen3-Omni-30B-A3B-Instruct/` |
+| Planning, review, postprocessing and embedding evaluation | [Qwen/Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B) | `Qwen3.6-27B/` |
 
-The fixed revision for **Qwen3-Omni Instruct** is `26291f793822fb6be9555850f06dfe95f2d7e695`. All repository revisions and required files are recorded in [configs/models.json](configs/models.json).
+Model revisions and reference hashes are in [configs/models.json](configs/models.json). FullSubNet and BEATs use official GitHub releases; the remaining checkpoints use official Hugging Face repositories.
 
 ```bash
-# Download an individual model.
-.venvs/data/bin/python scripts/download_models.py \
-  --only Qwen3-Omni-30B-A3B-Instruct --model-root ./models
-
-# Verify remote revisions and file metadata without downloading large weights.
+.venvs/data/bin/python scripts/download_models.py --only MOSS-Transcribe-Diarize
 .venvs/data/bin/python scripts/download_models.py --check-remote
-
-# Check downloaded configuration files, shard presence, and CleanMel hashes.
 python3 scripts/download_models.py --verify-only --model-root ./models
 ```
 
@@ -392,7 +394,7 @@ SpeechAnnotator/
 ├── configs/                # Local configuration, fixed model versions, resource hashes
 ├── tools/                  # Inference adapters, prompts, orchestration, postprocessing
 ├── eval/                   # Manifest preparation and evaluation
-├── requirements/           # Environment dependencies and reference snapshots
+├── requirements/           # Runtime dependencies
 ├── scripts/                # Setup, downloads, resource restoration, validation, packaging
 ├── tests/                  # CPU portability and model-file checks
 ├── THIRD_PARTY_NOTICES.md
@@ -406,10 +408,11 @@ Runtime directories such as `.venvs/`, `models/`, `resources/`, and `outputs/` a
 - [x] Curated inference source code and attribute evaluation tools.
 - [x] Official Hugging Face links and fixed model revisions.
 - [x] DataSpeech resource installer and file hashes.
-- [x] CPU checks for portability, model files, and resource handling.
+- [x] CPU checks, including original FullSubNet/MOSS checkpoint inference and MP3/M4A decoding.
 - [ ] Validate installation from scratch on a clean host.
 - [ ] Validate the complete GPU pipeline on the released configuration.
-- [ ] Align bundled evaluation with the full SA-Eval protocol in the paper.
+- [x] Restore the paper frontend, transcript refinement, and all three priors.
+- [x] Preserve reference transcripts and use zero penalties and field macro averaging.
 - [ ] Publish SA-Bench.
 
 For local checks:
@@ -419,7 +422,7 @@ python3 scripts/check_release.py
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
 ```
 
-Stages can reuse previous artifacts. Use a **new output directory** after changing prompts, segmentation, or model versions. These checks establish file integrity and structural behavior; they do not establish annotation accuracy.
+Stages can reuse matching paper artifacts. Use a new output directory when changing prompts or models; legacy experiment outputs are rejected.
 
 ## Citation
 
@@ -439,7 +442,7 @@ If you use SpeechAnnotator, SA-Bench, or SA-Eval in your research, please cite o
 
 ## Acknowledgements
 
-This pipeline builds on [CleanMel](https://github.com/Audio-WestlakeU/CleanMel), [Vocos](https://github.com/gemelo-ai/vocos), [VibeVoice](https://huggingface.co/microsoft/VibeVoice-ASR-HF), [Qwen3-ASR](https://huggingface.co/Qwen/Qwen3-ASR-1.7B), [Qwen3-Omni](https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct), and [Qwen3.6](https://huggingface.co/Qwen/Qwen3.6-27B), with inference support from vLLM and Hugging Face Transformers. The DataSpeech frontend retains its original component attributions. Please cite the corresponding upstream work when using these components in research.
+This project builds on [FullSubNet, original 58-epoch checkpoint](https://github.com/Audio-WestlakeU/FullSubNet/releases/tag/v0.2), [OpenMOSS-Team/MOSS-Transcribe-Diarize](https://huggingface.co/OpenMOSS-Team/MOSS-Transcribe-Diarize), [emotion2vec/emotion2vec_plus_large](https://huggingface.co/emotion2vec/emotion2vec_plus_large), [PretrainedSED BEATs strong](https://github.com/fschmid56/PretrainedSED/releases/tag/v0.0.1), [Qwen/Qwen3-Omni-30B-A3B-Instruct](https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct), [Qwen/Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B), and DataSpeech. Retained third-party inference sources keep their original licenses and attribution.
 
 ## License
 

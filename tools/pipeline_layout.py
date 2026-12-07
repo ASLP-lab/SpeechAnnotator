@@ -7,8 +7,8 @@ from pathlib import Path
 @dataclass(frozen=True)
 class PipelineArtifacts:
     output_dir: Path
-    cleanmel_audio: Path
-    vibevoice_segments_json: Path
+    enhanced_audio: Path
+    moss_segments_json: Path
     segments_dir: Path
     segments_jsonl: Path
     dataspeech_jsonl: Path
@@ -27,8 +27,8 @@ class PipelineArtifacts:
         out = Path(output_dir)
         return cls(
             output_dir=out,
-            cleanmel_audio=out / "cleanmel.wav",
-            vibevoice_segments_json=out / "vibevoice_segments.json",
+            enhanced_audio=out / "enhanced.wav",
+            moss_segments_json=out / "moss_segments.json",
             segments_dir=out / "segments",
             segments_jsonl=out / "segments.jsonl",
             dataspeech_jsonl=out / "dataspeech.jsonl",

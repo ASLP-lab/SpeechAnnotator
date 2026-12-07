@@ -4,17 +4,13 @@ import tempfile
 from pathlib import Path
 
 from tools.common import (
-    DEFAULT_CLEANMEL_MODEL,
-    DEFAULT_QWEN3_ASR_MODEL,
     DEFAULT_QWEN36_MODEL,
     DEFAULT_QWEN_OMNI_MODEL,
     REPO_ROOT,
     run_cmd,
 )
 
-CLEANMEL_SCRIPT = REPO_ROOT / "tools" / "CleanMel" / "infer_cleanmel.py"
 DATASPEECH_SCRIPT = REPO_ROOT / "tools" / "dataspeech" / "dataspeech.py"
-QWEN3_ASR_SCRIPT = REPO_ROOT / "tools" / "qwen3asr" / "infer.py"
 QWEN3_OMNI_GLOBAL_SCRIPT = REPO_ROOT / "tools" / "qwen3omni" / "global_context.py"
 QWEN36_PLAN_SCRIPT = REPO_ROOT / "tools" / "prompt_planner.py"
 QWEN3_OMNI_SCRIPT = REPO_ROOT / "tools" / "qwen3omni" / "infer.py"
@@ -61,47 +57,6 @@ def _filter_dataspeech_input(
                 tmp.write(json.dumps(record, ensure_ascii=False) + "\n")
                 kept += 1
     return Path(tmp.name), total, kept
-
-
-def stage_cleanmel(
-    input_audio: Path,
-    output_audio: Path,
-    model: str = DEFAULT_CLEANMEL_MODEL,
-    device: str = "cuda",
-):
-    print("\n[Stage 1] CleanMel denoise for ASR ...")
-    output_audio.parent.mkdir(parents=True, exist_ok=True)
-    cleanmel_root = CLEANMEL_SCRIPT.parent
-    if str(cleanmel_root) not in sys.path:
-        sys.path.insert(0, str(cleanmel_root))
-    from infer_cleanmel import CleanMelEnhancer  # noqa: E402
-
-    enhancer = CleanMelEnhancer(model, device)
-    enhancer.enhance_file(
-        Path(input_audio), Path(output_audio), chunk_sec=20.0, overlap_sec=5.0
-    )
-
-
-def stage_qwen3_asr(
-    input_jsonl: Path,
-    output_jsonl: Path,
-    model_path: str = DEFAULT_QWEN3_ASR_MODEL,
-    batch_size: int = 16,
-):
-    print("\n[Stage 4] Qwen3-ASR retranscribe segments ...")
-    cmd = [
-        sys.executable,
-        str(QWEN3_ASR_SCRIPT),
-        "--input-jsonl",
-        str(input_jsonl),
-        "--output-file",
-        str(output_jsonl),
-        "--model-path",
-        model_path,
-        "--batch-size",
-        str(batch_size),
-    ]
-    run_cmd(cmd)
 
 
 def stage_dataspeech(

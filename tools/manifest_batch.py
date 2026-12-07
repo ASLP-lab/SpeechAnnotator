@@ -17,19 +17,12 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 from tools.common import (  # noqa: E402
-    DEFAULT_CLEANMEL_MODEL,
-    DEFAULT_QWEN3_ASR_MODEL,
     DEFAULT_QWEN36_MODEL,
     DEFAULT_QWEN_OMNI_MODEL,
-    DEFAULT_VIBEVOICE_MODEL,
 )
 from tools.manifest_runtime import load_jobs  # noqa: E402
 from tools.manifest_timing import StageTimer  # noqa: E402
 from tools.manifest_stages import (  # noqa: E402
-    run_stage_1,
-    run_stage_2,
-    run_stage_3,
-    run_stage_4,
     run_stage_5,
     run_stage_7,
     run_stage_8,
@@ -39,8 +32,6 @@ from tools.manifest_stages import (  # noqa: E402
     run_stage_12,
     run_stages_9_10_11_warm,
 )
-
-
 
 
 def _run_stage_9_or_fused(jobs, args):
@@ -80,34 +71,6 @@ def _run_stage_9_or_fused(jobs, args):
 
 
 STAGE_RUNNERS = {
-    1: lambda jobs, args: run_stage_1(
-        jobs,
-        args.cleanmel_model,
-        args.device,
-        args.cleanmel_batch_size,
-        args.cleanmel_workers,
-        bool(args.cleanmel_skip_existing),
-        Path(args.output_root),
-    ),
-    2: lambda jobs, args: run_stage_2(
-        jobs,
-        args.vibevoice_model,
-        args.vibevoice_workers,
-        args.vibevoice_batch_size,
-        args.vibevoice_max_new_tokens,
-        bool(args.vibevoice_skip_existing),
-        args.vibevoice_device_map,
-        Path(args.output_root),
-    ),
-    3: lambda jobs, args: run_stage_3(jobs, Path(args.output_root), args.split_source),
-    4: lambda jobs, args: run_stage_4(
-        jobs,
-        args.qwen3_asr_model,
-        args.qwen3_asr_batch_size,
-        Path(args.output_root),
-        args.qwen3_asr_gpu_memory_utilization,
-        args.qwen3_asr_tensor_parallel_size,
-    ),
     5: lambda jobs, args: run_stage_5(
         jobs,
         args.dataspeech_workers,
@@ -171,74 +134,7 @@ def main():
     )
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--output-root", required=True)
-    parser.add_argument("--stage", type=int, required=True, choices=[1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12])
-    parser.add_argument("--cleanmel-model", default=DEFAULT_CLEANMEL_MODEL)
-    parser.add_argument(
-        "--cleanmel-batch-size",
-        type=int,
-        default=int(os.environ.get("CLEANMEL_BATCH_SIZE", "1")),
-    )
-    parser.add_argument(
-        "--cleanmel-workers",
-        type=int,
-        default=int(os.environ.get("CLEANMEL_WORKERS", "8")),
-    )
-    parser.add_argument(
-        "--cleanmel-skip-existing",
-        type=int,
-        default=int(os.environ.get("CLEANMEL_SKIP_EXISTING", "1")),
-    )
-    parser.add_argument("--vibevoice-model", default=DEFAULT_VIBEVOICE_MODEL)
-    parser.add_argument(
-        "--vibevoice-workers",
-        type=int,
-        default=int(os.environ.get("VIBEVOICE_WORKERS", "8")),
-    )
-    parser.add_argument(
-        "--vibevoice-batch-size",
-        type=int,
-        default=int(os.environ.get("VIBEVOICE_BATCH_SIZE", "1")),
-    )
-    parser.add_argument(
-        "--vibevoice-max-new-tokens",
-        type=int,
-        default=int(os.environ.get("VIBEVOICE_MAX_NEW_TOKENS", "8192")),
-    )
-    parser.add_argument(
-        "--vibevoice-skip-existing",
-        type=int,
-        default=int(os.environ.get("VIBEVOICE_SKIP_EXISTING", "1")),
-    )
-    parser.add_argument(
-        "--vibevoice-device-map", default=os.environ.get("VIBEVOICE_DEVICE_MAP", "auto")
-    )
-    parser.add_argument(
-        "--split-source",
-        choices=("vibevoice", "annotation"),
-        default=os.environ.get("SPLIT_SOURCE", "vibevoice"),
-        help="Stage 3 timestamp source: vibevoice_segments.json or manifest new_json_path",
-    )
-    parser.add_argument("--qwen3-asr-model", default=DEFAULT_QWEN3_ASR_MODEL)
-    parser.add_argument(
-        "--qwen3-asr-batch-size",
-        type=int,
-        default=int(os.environ.get("QWEN3_ASR_BATCH_SIZE", "64")),
-    )
-    parser.add_argument(
-        "--qwen3-asr-gpu-memory-utilization",
-        type=float,
-        default=float(
-            os.environ.get(
-                "ASR_GPU_MEMORY_UTILIZATION",
-                os.environ.get("QWEN3_ASR_GPU_MEMORY_UTILIZATION", "0.6"),
-            )
-        ),
-    )
-    parser.add_argument(
-        "--qwen3-asr-tensor-parallel-size",
-        type=int,
-        default=int(os.environ.get("ASR_TENSOR_PARALLEL_SIZE", "0")),
-    )
+    parser.add_argument("--stage", type=int, required=True, choices=[5, 7, 8, 9, 10, 11, 12])
     parser.add_argument(
         "--dataspeech-workers",
         type=int,

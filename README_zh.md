@@ -37,7 +37,7 @@ SpeechAnnotator 基于开源模型和工具构建，支持本地部署，面向�
   <img src="assets/paper-architecture.png" alt="SpeechAnnotator 论文原始图 1：输入预处理、先验证据提取、规划、标注、复审与输出。" width="100%">
 </p>
 
-*论文图 1：SpeechAnnotator 框架概览，直接使用未经修改的原图。* 当前源码版本在前端处理与先验提取阶段使用 CleanMel、VibeVoice、Qwen3-ASR 和 DataSpeech。
+*论文图 1：SpeechAnnotator 框架概览，直接使用未经修改的原图。* 发布流程使用 FullSubNet、MOSS 和 Omni 转写修订；DataSpeech 使用增强音频，Emotion2vec 和 SED 使用原始音频片段。
 
 ### ✨ 功能特点
 
@@ -165,7 +165,7 @@ cd SpeechAnnotator
 
 ### 1. 环境配置
 
-准备 Linux x86_64、NVIDIA 驱动、Conda、完整的 CUDA 工具包、C++ 编译工具、FFmpeg 和 libsndfile。构建 Mamba 或编译 CUDA 内核时，将 `CUDA_HOME` 指向所用工具包。
+准备 Linux x86_64、NVIDIA 驱动、Conda、完整的 CUDA 工具包、C++ 编译工具、FFmpeg 和 libsndfile。编译 CUDA 内核时，将 `CUDA_HOME` 指向所用工具包。
 
 参考配置使用 **8 张 NVIDIA RTX PRO 5000，每张显存 72 GB**。这是原开发环境的硬件配置，尚未测定最低硬件要求。GPU 数量、张量并行和显存利用率需要配合设置。
 
@@ -173,16 +173,14 @@ cd SpeechAnnotator
 
 | 环境 | Python | 用途 | 依赖 |
 |---|---|---|---|
-| `data` | 3.10 | VibeVoice、切片、声学特征、评估和文本模型客户端 | [data.txt](requirements/data.txt) |
-| `CleanMel` | 3.12 | 语音增强 | [CleanMel.txt](requirements/CleanMel.txt) |
-| `asr` | 3.12 | Qwen3-ASR 推理 | [asr.txt](requirements/asr.txt) |
-| `omni` | 3.12 | Qwen3-Omni 推理和 Qwen3.6 服务 | [omni.txt](requirements/omni.txt) |
+| `data` | 3.10 | 切片、特征、评估与文本客户端 | [data.txt](requirements/data.txt) |
+| `frontend` | 3.12 | FullSubNet 增强与 MOSS 转写 | [frontend.txt](requirements/frontend.txt) |
+| `emotion` | 3.10 | Emotion2vec 情感先验 | [emotion.txt](requirements/emotion.txt) |
+| `sed` | 3.12 | BEATs 声音事件先验 | [sed.txt](requirements/sed.txt) |
+| `omni` | 3.12 | Qwen3-Omni 与 Qwen3.6 服务 | [omni.txt](requirements/omni.txt) |
 
 ```bash
-# 以参考环境的 Blackwell GPU 架构为例，请按实际 GPU 修改。
-export TORCH_CUDA_ARCH_LIST=12.0
 bash scripts/create_envs.sh
-
 cp configs/local.env.example configs/local.env
 ```
 
@@ -206,6 +204,8 @@ python3 scripts/download_models.py --list
 
 ### 3. 安装 DataSpeech 资源
 
+[下载 DataSpeech 资源包](https://github.com/ASLP-lab/SpeechAnnotator/releases/download/v0.1.0/dataspeech-resources.tar.gz)，此资源包可供当前论文版本复用。
+
 源码包配套提供独立附件 **`dataspeech-resources.tar.gz`**，大小约 **401 MiB**。获取源码时一并下载该资源包，并执行：
 
 ```bash
@@ -214,7 +214,7 @@ python3 scripts/install_resources.py /path/to/dataspeech-resources.tar.gz
 
 安装器校验文件大小和 SHA-256 后，将资源恢复到 `resources/dataspeech/`。资源包含音素前端模型、词典、NLTK 数据，以及基于音素估计语速所需的原生文本归一化模块。该原生模块要求 **Linux x86_64 和 Python 3.10**。
 
-如需使用自定义路径，请在 `configs/local.env` 中设置 `MODEL_ROOT`、`CLEANMEL_WEIGHTS_DIR` 和 `DATASPEECH_RESOURCE_DIR`。
+如需使用自定义路径，请在 `configs/local.env` 中设置 `MODEL_ROOT` 和 `DATASPEECH_RESOURCE_DIR`。
 
 ### 4. 准备音频清单
 
@@ -227,7 +227,7 @@ python3 scripts/install_resources.py /path/to/dataspeech-resources.tar.gz
 ]
 ```
 
-相对音频路径以清单文件所在目录为基准解析。每段录音的文件名主体必须唯一，因为它将用作输出目录名。
+支持 WAV、MP3、M4A 等 FFmpeg 可解码格式。压缩音频先解码为保留原采样率的 PCM WAV，原始文件不会被覆盖。相对音频路径以清单文件所在目录为基准解析。每段录音的文件名主体必须唯一，因为它将用作输出目录名。
 
 ### 5. 运行推理
 
@@ -242,7 +242,7 @@ bash bin/run_manifest.sh --manifest /path/to/manifest.json \
 bash bin/run_manifest.sh --manifest /path/to/manifest.json \
   --output-root outputs/my_run --check
 
-# 运行全部阶段；预留的阶段 6 会自动跳过。
+# 运行论文流程的全部阶段。
 bash bin/run_manifest.sh 1 12 --manifest /path/to/manifest.json \
   --output-root outputs/my_run
 ```
@@ -286,14 +286,14 @@ python3 eval/Bench/build_annotated_manifest.py \
 在 **`configs/local.env` 中设置 `EVAL_MODE=1`**，然后执行：
 
 ```bash
-bash bin/run_manifest.sh 3 12 --manifest /path/to/eval_manifest.json \
+bash bin/run_manifest.sh 1 12 --manifest /path/to/eval_manifest.json \
   --output-root outputs/eval_run
 
 bash bin/evaluate.sh --model-output-dir outputs/eval_run \
   --gt-dir /path/to/eval_manifest.json --output-dir outputs/metrics
 ```
 
-该模式在阶段 3 使用参考边界和说话人归属，阶段 4 仍运行 Qwen3-ASR，用于在参考分段条件下评估后续处理。处理原始音频并运行阶段 1–12 前，请恢复 `EVAL_MODE=0`。启动器会读取配置文件，因此应修改文件中的配置值，避免命令前缀设置的环境变量被覆盖。
+该模式保留参考边界、说话人和人工转写，跳过 MOSS 和转写修订，同时保留增强与三个先验模块。处理原始音频前，请恢复 `EVAL_MODE=0`。
 
 当前属性评分工具使用以下方法：
 
@@ -302,32 +302,35 @@ bash bin/evaluate.sh --model-output-dir outputs/eval_run \
 | `gender`、`age` | 规范化后精确匹配 |
 | `caption`、`contextual_inference`、`environment`、`accent`、`tone`、`emotion`、`pitch`、`speed`、`rhythm`、`texture`、`pronunciation`、`background_sound`、`paralinguistic` | Qwen3.6 最后一层隐藏状态均值池化与余弦相似度，保留精确匹配快捷路径 |
 
-评估器生成 `evaluation_report.json`，包含字段分数、计数和数据集均分。数据集分数为有效片段均分的平均值。缺失或未标注值会被排除，因此应同时报告覆盖率和计数。独立的 ASR 与说话人感知文本指标工具位于 `eval/Eval_pipeline/`。
+评估器生成 `evaluation_report.json`。缺失、失败及无法解析的预测计零分，所有参考片段保留在分母中；总分为 15 个字段均值的等权平均。无事件标签规范化后参与评分。
 
-上述命令运行的是当前基于参考分段的实现。其 ASR 步骤、缺失值处理和分数聚合方式与前述论文协议存在差异。
+参考片段应完整包含所有待评估字段。评估按参考文件遍历，即使整段录音缺少预测文件也会计零分。
+
+时间线指标独立运行，按字符计算 CER、cpCER、tcpCER。使用 meeteval 0.4.3，并在片段内插值字符时间；默认 collar 为 0.25 秒，可通过参数调整。
+
+```bash
+.venvs/data/bin/python eval/timeline_eval.py \
+  --manifest /path/to/eval_manifest.json \
+  --prediction-root outputs/my_run \
+  --output outputs/metrics/timeline.json
+```
 
 ## 🤗 预训练模型
 
-| 组件 | 官方 Hugging Face 权重 | `models/` 下的本地路径 |
+| 组件 | 官方权重 | models/ 下的本地路径 |
 |---|---|---|
-| 语音增强 | [CleanMel offline S mask](https://huggingface.co/WestlakeAudioLab/CleanMel/blob/131972f1ed1ba705a24c402fd054862b6a17e348/ckpts/CleanMel/offline_CleanMel_S_mask.ckpt) | `CleanMel/enhancement/offline_CleanMel_S_mask.ckpt` |
-| 声码器 | [Vocos offline](https://huggingface.co/WestlakeAudioLab/CleanMel/blob/131972f1ed1ba705a24c402fd054862b6a17e348/ckpts/Vocos/vocos_offline.pt) | `CleanMel/vocos/vocos_offline.pt` |
-| 说话人分段与初始转写 | [microsoft/VibeVoice-ASR-HF](https://huggingface.co/microsoft/VibeVoice-ASR-HF) | `VibeVoice-ASR-HF/` |
-| 片段重新转写 | [Qwen/Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | `Qwen3-ASR-1.7B/` |
-| 音频理解与片段标注 | [Qwen/Qwen3-Omni-30B-A3B-Instruct](https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct) | `Qwen3-Omni-30B-A3B-Instruct/` |
-| 规划、复审、后处理和嵌入评估 | [Qwen/Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B) | `Qwen3.6-27B/` |
+| 语音增强 | [FullSubNet, original 58-epoch checkpoint](https://github.com/Audio-WestlakeU/FullSubNet/releases/tag/v0.2) | `FullSubNet/fullsubnet_best_model_58epochs.tar` |
+| 说话人分段与转写 | [OpenMOSS-Team/MOSS-Transcribe-Diarize](https://huggingface.co/OpenMOSS-Team/MOSS-Transcribe-Diarize) | `MOSS-Transcribe-Diarize/` |
+| 情感先验 | [emotion2vec/emotion2vec_plus_large](https://huggingface.co/emotion2vec/emotion2vec_plus_large) | `emotion2vec_plus_large/` |
+| 声音事件先验 | [PretrainedSED BEATs strong](https://github.com/fschmid56/PretrainedSED/releases/tag/v0.0.1) | `PretrainedSED/BEATs_strong_1.pt` |
+| 转写修订与音频标注 | [Qwen/Qwen3-Omni-30B-A3B-Instruct](https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct) | `Qwen3-Omni-30B-A3B-Instruct/` |
+| 规划、复审、后处理与嵌入评估 | [Qwen/Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B) | `Qwen3.6-27B/` |
 
-**Qwen3-Omni Instruct** 的固定版本为 `26291f793822fb6be9555850f06dfe95f2d7e695`。所有模型仓库版本和必需文件均记录在 [configs/models.json](configs/models.json) 中。
+模型版本及参考哈希见 [configs/models.json](configs/models.json)。FullSubNet 和 BEATs 从官方 GitHub Release 获取，其余模型使用官方 Hugging Face 仓库。
 
 ```bash
-# 单独下载一个模型。
-.venvs/data/bin/python scripts/download_models.py \
-  --only Qwen3-Omni-30B-A3B-Instruct --model-root ./models
-
-# 检查远程版本与文件元数据，不下载大型权重。
+.venvs/data/bin/python scripts/download_models.py --only MOSS-Transcribe-Diarize
 .venvs/data/bin/python scripts/download_models.py --check-remote
-
-# 检查本地配置文件、权重分片和 CleanMel 哈希。
 python3 scripts/download_models.py --verify-only --model-root ./models
 ```
 
@@ -391,7 +394,7 @@ SpeechAnnotator/
 ├── configs/                # 本地配置、固定模型版本和资源哈希
 ├── tools/                  # 推理适配、提示词、编排和后处理
 ├── eval/                   # 评估清单准备与评估工具
-├── requirements/           # 环境依赖和参考版本快照
+├── requirements/           # 运行环境依赖
 ├── scripts/                # 安装、下载、资源恢复、验证和打包
 ├── tests/                  # CPU 可移植性和模型文件检查
 ├── THIRD_PARTY_NOTICES.md
@@ -405,10 +408,11 @@ SpeechAnnotator/
 - [x] 整理推理源码和属性评估工具。
 - [x] 提供官方 Hugging Face 链接和固定模型版本。
 - [x] 提供 DataSpeech 资源安装器和文件哈希。
-- [x] 完成可移植性、模型文件和资源处理的 CPU 检查。
+- [x] 完成 CPU 检查，包括原始 FullSubNet、MOSS 权重的小样本推理及 MP3/M4A 解码。
 - [ ] 在空白机器上验证完整安装。
 - [ ] 验证发布配置下的完整 GPU 流水线。
-- [ ] 将随包评估工具与论文的完整 SA-Eval 协议对齐。
+- [x] 接回论文前端、转写修订和三类先验。
+- [x] 固定时间线保留人工文本，缺失预测计零分，并按字段宏平均。
 - [ ] 发布 SA-Bench。
 
 本地检查命令：
@@ -438,7 +442,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
 
 ## 致谢
 
-本项目基于 [CleanMel](https://github.com/Audio-WestlakeU/CleanMel)、[Vocos](https://github.com/gemelo-ai/vocos)、[VibeVoice](https://huggingface.co/microsoft/VibeVoice-ASR-HF)、[Qwen3-ASR](https://huggingface.co/Qwen/Qwen3-ASR-1.7B)、[Qwen3-Omni](https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct) 和 [Qwen3.6](https://huggingface.co/Qwen/Qwen3.6-27B)，并使用 vLLM 和 Hugging Face Transformers 进行推理。DataSpeech 前端保留其原始组件署名。在研究中使用相关组件时，请同时引用对应的上游工作。
+本项目基于 [FullSubNet, original 58-epoch checkpoint](https://github.com/Audio-WestlakeU/FullSubNet/releases/tag/v0.2), [OpenMOSS-Team/MOSS-Transcribe-Diarize](https://huggingface.co/OpenMOSS-Team/MOSS-Transcribe-Diarize), [emotion2vec/emotion2vec_plus_large](https://huggingface.co/emotion2vec/emotion2vec_plus_large), [PretrainedSED BEATs strong](https://github.com/fschmid56/PretrainedSED/releases/tag/v0.0.1), [Qwen/Qwen3-Omni-30B-A3B-Instruct](https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct), [Qwen/Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B) 和 DataSpeech。保留的第三方推理源码遵循各自的许可证与原始署名。
 
 ## 许可证
 

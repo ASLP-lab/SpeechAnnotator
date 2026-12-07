@@ -9,7 +9,7 @@ import sys
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
-IGNORED = {".git", ".claude", ".aws", ".codex", "__pycache__", ".pytest_cache", ".cache", ".venvs", "models", "resources", "outputs", "logs", "generated"}
+IGNORED = {".git", ".claude", ".aws", ".codex", "__pycache__", ".pytest_cache", ".cache", ".venvs", "resources", "outputs", "logs", "generated"}
 
 
 def main():
@@ -25,7 +25,7 @@ def main():
     with target.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as compressed, tarfile.open(fileobj=compressed, mode="w") as archive:
         for p in sorted(ROOT.rglob("*")):
             rel = p.relative_to(ROOT)
-            if set(rel.parts) & IGNORED or p.name in {"local.env", ".env"} or p.name.startswith(".env."):
+            if rel.parts[0] == "models" or set(rel.parts) & IGNORED or p.name in {"local.env", ".env"} or p.name.startswith(".env."):
                 continue
             if p.suffix in {".gz", ".zip", ".pyc"} or not p.is_file():
                 continue

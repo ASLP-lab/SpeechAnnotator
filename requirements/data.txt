@@ -20,3 +20,4 @@ inflect==7.5.0
 PyYAML==6.0.3
 # g2pM: not installed in reference environment; optional backend
 # g2pw: not installed in reference environment; optional backend
+meeteval==0.4.3

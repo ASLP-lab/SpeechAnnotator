@@ -40,13 +40,13 @@ def validate_manifest(path: Path, eval_mode: bool = False) -> list[dict]:
 
 
 def check_requirements(stages, stage_python):
-    from tools.common import DEFAULT_QWEN36_MODEL, DEFAULT_QWEN3_ASR_MODEL, DEFAULT_QWEN_OMNI_MODEL, DEFAULT_VIBEVOICE_MODEL
+    from tools.common import DEFAULT_QWEN36_MODEL, DEFAULT_QWEN_OMNI_MODEL
     errors = []
     modules = {}
     for stage in stages:
         python = stage_python(stage)
         names = modules.setdefault(python, {"torch", "soundfile", "tqdm"})
-        names.update({1: {"mamba_ssm", "torchaudio", "encodec", "yaml"}, 2: {"transformers", "accelerate"}, 4: {"qwen_asr", "vllm"}, 5: {"librosa", "pyworld", "pyloudnorm", "onnxruntime", "jieba", "pypinyin", "nltk", "autoregistry"}, 6: {"speechbrain", "loralib", "torchaudio"}, 7: {"vllm", "qwen_omni_utils", "transformers"}, 8: {"openai"}, 9: {"vllm", "qwen_omni_utils", "transformers"}, 11: {"openai", "vllm", "qwen_omni_utils"}, 12: {"openai"}}.get(stage, set()))
+        names.update({5: {"librosa", "pyworld", "pyloudnorm", "onnxruntime", "jieba", "pypinyin", "nltk", "autoregistry"}, 7: {"vllm", "qwen_omni_utils", "transformers"}, 8: {"openai"}, 9: {"vllm", "qwen_omni_utils", "transformers"}, 11: {"openai", "vllm", "qwen_omni_utils"}, 12: {"openai"}}.get(stage, set()))
     for python, names in sorted(modules.items()):
         if not shutil.which(python):
             errors.append(f"Python not found: {python}")
@@ -56,10 +56,6 @@ def check_requirements(stages, stage_python):
         if result.returncode:
             errors.append(f"Missing base dependencies in {python}: {result.stdout.strip()} {result.stderr.strip()}")
     models = {}
-    if 2 in stages:
-        models["VibeVoice"] = DEFAULT_VIBEVOICE_MODEL
-    if 4 in stages:
-        models["Qwen3-ASR"] = DEFAULT_QWEN3_ASR_MODEL
     if set(stages) & {7, 9, 11}:
         models["Qwen3-Omni"] = DEFAULT_QWEN_OMNI_MODEL
     if set(stages) & {8, 11, 12}:
@@ -76,12 +72,6 @@ def check_requirements(stages, stage_python):
             validate_omni_instruct(DEFAULT_QWEN_OMNI_MODEL)
         except (ValueError, OSError) as exc:
             errors.append(str(exc))
-    if 1 in stages:
-        preset = os.environ.get("CLEANMEL_MODEL", "offline_S_mask")
-        weights = Path(os.environ.get("CLEANMEL_WEIGHTS_DIR", ROOT / "models/CleanMel"))
-        for rel in [f"enhancement/{preset.replace('offline_', 'offline_CleanMel_')}.ckpt", "vocos/vocos_offline.pt"]:
-            if not (weights / rel).is_file():
-                errors.append(f"Missing CleanMel weight: {weights / rel}")
     if 5 in stages:
         resources = Path(os.environ.get("DATASPEECH_RESOURCE_DIR", ROOT / "resources/dataspeech"))
         for rel in ["zh_feature_extractor/bert/model.onnx", "zh_g2p/blstm/model.onnx", "zh_rhythm/blstm/model.onnx", "en_g2p/checkpoint20.npz", "zh_normalizer/npu/npu_normal.cpython-310-x86_64-linux-gnu.so"]:

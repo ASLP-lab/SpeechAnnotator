@@ -30,10 +30,14 @@ def load_jobs(manifest: Path, output_root: Path) -> list[ManifestJob]:
             if not json_file.is_absolute():
                 json_file = manifest_dir / json_file
             json_path = str(json_file)
+        output_dir = output_root / audio.stem
+        if audio.suffix.lower() != ".wav":
+            from tools.audio_io import prepare_audio
+            audio = prepare_audio(audio, output_dir / "input" / (audio.stem + ".wav"))
         jobs.append(
             ManifestJob(
                 audio=audio,
-                output_dir=output_root / audio.stem,
+                output_dir=output_dir,
                 json_path=json_path,
             )
         )
@@ -51,29 +55,11 @@ def artifact_ready(path: Path) -> bool:
     return path.exists() and path.stat().st_size > 2
 
 
-def cleanmel_output_exists(output_path: Path) -> bool:
-    # A valid wav is larger than the 44-byte header; this avoids treating empty
-    # or interrupted writes as completed work.
-    return output_path.exists() and output_path.stat().st_size > 44
-
-
-def vibevoice_output_exists(job: ManifestJob) -> bool:
-    return artifact_ready(job.output_dir / "vibevoice_segments.json")
-
-
 def append_skip_log(output_root: Path, log_name: str, record: dict) -> None:
     log_path = output_root / log_name
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with open(log_path, "a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
-
-
-def append_cleanmel_skip_log(output_root: Path, audio: Path, reason: str) -> None:
-    append_skip_log(output_root, "cleanmel_skipped.jsonl", {"audio": str(audio), "reason": reason})
-
-
-def append_vibevoice_skip_log(output_root: Path, audio: Path, reason: str) -> None:
-    append_skip_log(output_root, "vibevoice_skipped.jsonl", {"audio": str(audio), "reason": reason})
 
 
 def append_manifest_skip_log(output_root: Path, audio: Path, stage: int, reason: str) -> None:
@@ -215,7 +201,6 @@ def collect_labeling_segments(
         label_plan = json.loads(label_plan_json.read_text(encoding="utf-8"))
 
         ds_path = job.output_dir / "dataspeech.jsonl"
-        vx_path = job.output_dir / "vox.jsonl"
         emo_path = job.output_dir / "emotion2vec.jsonl"
         psed_path = job.output_dir / "pretrained_sed.jsonl"
         if ds_path.exists():
@@ -223,11 +208,6 @@ def collect_labeling_segments(
                 key = str(record.get("key", ""))
                 if key:
                     dataspeech_by_key[key] = record
-        if vx_path.exists():
-            for record in read_jsonl(vx_path):
-                key = str(record.get("key", ""))
-                if key:
-                    vox_by_key[key] = record
         if emo_path.exists():
             for record in read_jsonl(emo_path):
                 key = str(record.get("audio_id", record.get("key", "")))

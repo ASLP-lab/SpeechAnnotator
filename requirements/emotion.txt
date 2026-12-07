@@ -1,0 +1,7 @@
+# Original Emotion2vec AutoModel interface; clean installation not yet validated.
+torch==2.11.0
+torchaudio==2.11.0
+funasr>=1.2,<2
+numpy>=1.26,<2
+librosa==0.11.0
+soundfile==0.13.1

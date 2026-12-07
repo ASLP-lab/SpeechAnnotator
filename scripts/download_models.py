@@ -7,6 +7,8 @@ import os
 from pathlib import Path
 import shutil
 import sys
+import tempfile
+from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -27,13 +29,18 @@ def verify_download(model, target):
     if "files" in model:
         for file in model["files"]:
             path = target / file["local"]
-            if not path.is_file() or file.get("sha256") and file_sha256(path) != file["sha256"]:
+            if not path.is_file() or file.get("bytes") and path.stat().st_size != file["bytes"] or file.get("sha256") and file_sha256(path) != file["sha256"]:
                 raise ValueError(f"Missing or mismatched model weight: {path}")
         return
     for name in model.get("required_files", ["config.json", "model.safetensors.index.json"]):
         if not (target / name).is_file():
             raise ValueError(f"Missing model configuration/tokenizer: {target / name}")
-    index = json.loads((target / "model.safetensors.index.json").read_text())
+    index_path = target / "model.safetensors.index.json"
+    if not index_path.exists():
+        if (target / "model.pt").is_file() and (target / "model.pt").stat().st_size:
+            return
+        raise ValueError(f"Missing model weights/index: {target}")
+    index = json.loads(index_path.read_text())
     shards = set(index["weight_map"].values())
     if not shards:
         raise ValueError(f"Empty model weight index: {target}")
@@ -44,6 +51,16 @@ def verify_download(model, target):
 
 
 def check_remote(model, api):
+    if "repo_id" not in model:
+        checked = []
+        for file in model["files"]:
+            from urllib.request import Request
+            with urlopen(Request(file["url"], method="HEAD"), timeout=60) as response:
+                size = response.headers.get("Content-Length")
+                if size and file.get("bytes") and int(size) != file["bytes"]:
+                    raise ValueError(f"Remote file size changed: {file['url']}")
+                checked.append({"url": file["url"], "bytes": size})
+        return {"name": model["name"], "files": checked, "full_weights_downloaded": False}
     revision = model.get("revision")
     info = api.model_info(model["repo_id"], revision=revision, files_metadata=True, token=False)
     files = {f.rfilename: f for f in info.siblings}
@@ -93,7 +110,8 @@ def main():
         raise SystemExit("Unknown model name in --only")
     if args.list:
         for model in selected:
-            print(f"{model['name']}\n  https://huggingface.co/{model['repo_id']}\n  revision: {model.get('revision') or 'resolve at download'}\n  local: {args.model_root / model['name']}")
+            url = 'https://huggingface.co/' + model['repo_id'] if 'repo_id' in model else model['source_url']
+            print(f"{model['name']}\n  {url}\n  revision: {model.get('revision') or 'official release asset; SHA-256 verified'}\n  local: {args.model_root / model['name']}")
         return
     if args.verify_only:
         for model in selected:
@@ -106,7 +124,7 @@ def main():
         checked = []
         for model in selected:
             checked.append(check_remote(model, api))
-            print(f"Verified upstream revision and file list: {model['name']} at {checked[-1]['revision']}")
+            print(f"Verified upstream files: {model['name']}")
         if args.report:
             args.report.parent.mkdir(parents=True, exist_ok=True)
             args.report.write_text(json.dumps(checked, indent=2) + "\n")
@@ -116,19 +134,32 @@ def main():
     previous = json.loads(lock_path.read_text()) if lock_path.is_file() else []
     resolved = {model["name"]: model for model in previous}
     for model in selected:
-        revision = model.get("revision") or api.model_info(model["repo_id"]).sha
+        revision = api.model_info(model["repo_id"], revision=model.get("revision")).sha if "repo_id" in model else None
         target = args.model_root / model["name"]
         if model.get("checkpoint_variant") == "instruct" and (target / "config.json").is_file():
             validate_omni_instruct(target)
         if "files" in model:
             for file in model["files"]:
-                cached = hf_hub_download(model["repo_id"], file["remote"], revision=revision)
+                if "url" in file:
+                    target.mkdir(parents=True, exist_ok=True)
+                    with tempfile.NamedTemporaryFile(dir=target, delete=False) as stream:
+                        cached = Path(stream.name)
+                        try:
+                            with urlopen(file["url"], timeout=120) as response:
+                                shutil.copyfileobj(response, stream)
+                        except BaseException:
+                            cached.unlink(missing_ok=True)
+                            raise
+                else:
+                    cached = hf_hub_download(model["repo_id"], file["remote"], revision=revision)
                 digest = file_sha256(cached)
                 if file.get("sha256") and digest != file["sha256"]:
-                    raise SystemExit(f"Reference weight mismatch: {file['remote']}; do not mix model variants")
+                    raise SystemExit(f"Reference weight mismatch: {file.get('url', file.get('remote'))}")
                 dest = target / file["local"]
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(cached, dest)
+                if "url" in file:
+                    Path(cached).unlink(missing_ok=True)
         else:
             snapshot_download(model["repo_id"], revision=revision, local_dir=str(target), ignore_patterns=["*.gguf", "*.onnx", "*.mp4", "*.wav"])
         verify_download(model, target)

@@ -1,8 +1,0 @@
-# Observed reference environment, Python 3.12; hardware-specific, not a universal installation lock.
-vllm==0.19.1
-qwen-asr==0.0.6
-transformers==4.57.6
-numpy==2.2.6
-soundfile==0.13.1
-openai==2.32.0
-tqdm==4.67.3

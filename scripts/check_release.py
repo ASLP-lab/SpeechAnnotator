@@ -16,14 +16,14 @@ def main():
     document_images = {Path("assets/paper-architecture.png"), Path("assets/paper-annotation-schema.png")}
     manifest = ROOT / "assets/paper_figures.json"
     image_records = {Path("assets") / entry["path"]: entry for entry in json.loads(manifest.read_text())["images"]} if manifest.is_file() else {}
-    ignored_dirs = {".git", ".claude", ".aws", ".codex", ".venvs", "models", "resources", "outputs", "logs", "generated", ".pytest_cache", ".cache", "__pycache__"}
+    ignored_dirs = {".git", ".claude", ".aws", ".codex", ".venvs", "resources", "outputs", "logs", "generated", ".pytest_cache", ".cache", "__pycache__"}
     banned_dirs = {"node_modules"}
     banned_suffixes = {".pt", ".ckpt", ".onnx", ".so", ".wav", ".flac", ".mp3", ".mp4", ".safetensors", ".pyc"}
     private_paths = re.compile(r"/(?:PMAILAB/|mnt/node\d|home/work_nfs|nvmework\d)")
     secrets = re.compile(r"(?:sk-[A-Za-z0-9_-]{20,}|AKIA[A-Z0-9]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)")
     paths = []
     for directory, subdirs, files in os.walk(ROOT):
-        subdirs[:] = [d for d in subdirs if d not in ignored_dirs]
+        subdirs[:] = [d for d in subdirs if d not in ignored_dirs and not (Path(directory) == ROOT and d == "models")]
         for name in subdirs:
             if (Path(directory) / name).is_symlink():
                 errors.append(f"Source directory symlink: {Path(directory, name).relative_to(ROOT)}")
